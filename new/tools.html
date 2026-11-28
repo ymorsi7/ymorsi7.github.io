@@ -527,13 +527,13 @@
 						onclick="document.getElementById('mergepdf-input').click()">
 						<i class="fas fa-cloud-upload-alt upload-icon"></i>
 						<h3>Drop your files here</h3>
-						<p>Support PDF and image files (JPG, PNG, GIF, BMP, WEBP)</p>
+						<p>Support PDF and image files (JPG, PNG, GIF, BMP, WEBP, HEIC)</p>
 						<button class="btn-primary" type="button"
 							onclick="event.stopPropagation(); document.getElementById('mergepdf-input').click();">
 							<i class="fas fa-folder-open"></i> Choose Files
 						</button>
 						<input type="file" id="mergepdf-input" class="file-input" multiple
-							accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp">
+							accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp,.heic,.heif,.hif,image/heic,image/heif">
 					</div>
 					<div id="mergepdf-filelist" style="display: none;">
 						<h3 style="margin-bottom: 1rem; font-size: 1.25rem;">Selected Files</h3>
@@ -822,10 +822,110 @@
 			handleMergePDFFiles(e.target.files);
 		});
 
+		function isMergeHeicFile(file) {
+			const name = (file.name || '').toLowerCase();
+			const type = (file.type || '').toLowerCase();
+			return name.endsWith('.heic') || name.endsWith('.heif') || name.endsWith('.hif') ||
+				type === 'image/heic' || type === 'image/heif' ||
+				type === 'image/heic-sequence' || type === 'image/heif-sequence';
+		}
+
+		function isMergePdfFile(file) {
+			const name = (file.name || '').toLowerCase();
+			const type = (file.type || '').toLowerCase();
+			return type === 'application/pdf' || name.endsWith('.pdf');
+		}
+
+		function isSupportedMergeFile(file) {
+			const name = (file.name || '').toLowerCase();
+			const type = (file.type || '').toLowerCase();
+			const validTypes = [
+				'application/pdf',
+				'image/jpeg', 'image/jpg', 'image/png', 'image/gif',
+				'image/bmp', 'image/webp',
+				'image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'
+			];
+			if (validTypes.includes(type)) return true;
+			return /\.(pdf|jpe?g|png|gif|bmp|webp|heic|heif|hif)$/i.test(name);
+		}
+
+		let mergeHeic2AnyLoader = null;
+		async function loadMergeHeic2Any() {
+			if (typeof heic2any !== 'undefined') return heic2any;
+			if (!mergeHeic2AnyLoader) {
+				mergeHeic2AnyLoader = new Promise((resolve, reject) => {
+					const script = document.createElement('script');
+					script.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+					script.onload = () => resolve(heic2any);
+					script.onerror = () => reject(new Error('Failed to load HEIC converter'));
+					document.head.appendChild(script);
+				});
+			}
+			return mergeHeic2AnyLoader;
+		}
+
+		function canvasToJpegBytes(canvas) {
+			return new Promise((resolve, reject) => {
+				canvas.toBlob(async (blob) => {
+					if (blob) {
+						resolve(new Uint8Array(await blob.arrayBuffer()));
+						return;
+					}
+					try {
+						const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+						const bin = atob(dataUrl.split(',')[1]);
+						const bytes = new Uint8Array(bin.length);
+						for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+						resolve(bytes);
+					} catch (err) {
+						reject(err);
+					}
+				}, 'image/jpeg', 0.92);
+			});
+		}
+
+		async function convertMergeImageToJpegBytes(imageFile) {
+			const imageUrl = URL.createObjectURL(imageFile);
+			try {
+				const img = new Image();
+				await new Promise((resolve, reject) => {
+					img.onload = resolve;
+					img.onerror = reject;
+					img.src = imageUrl;
+				});
+				const canvas = document.createElement('canvas');
+				canvas.width = img.width;
+				canvas.height = img.height;
+				const ctx = canvas.getContext('2d');
+				ctx.fillStyle = '#ffffff';
+				ctx.fillRect(0, 0, canvas.width, canvas.height);
+				ctx.drawImage(img, 0, 0);
+				return canvasToJpegBytes(canvas);
+			} finally {
+				URL.revokeObjectURL(imageUrl);
+			}
+		}
+
+		async function convertMergeHeicToJpegBytes(imageFile) {
+			try {
+				return await convertMergeImageToJpegBytes(imageFile);
+			} catch (nativeError) {
+				console.warn('Native HEIC decode failed, using heic2any:', nativeError);
+			}
+			const convert = await loadMergeHeic2Any();
+			showAlert(`Converting HEIC: ${imageFile.name}...`, 'info');
+			const result = await convert({
+				blob: imageFile,
+				toType: 'image/jpeg',
+				quality: 0.92
+			});
+			const blob = Array.isArray(result) ? result[0] : result;
+			return new Uint8Array(await blob.arrayBuffer());
+		}
+
 		function handleMergePDFFiles(files) {
 			Array.from(files).forEach(file => {
-				const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp', 'image/webp'];
-				if (!validTypes.includes(file.type)) {
+				if (!isSupportedMergeFile(file)) {
 					showAlert(`File "${file.name}" is not a supported type.`, 'error');
 					return;
 				}
@@ -1109,7 +1209,7 @@
 				const mergedPdf = await PDFLib.PDFDocument.create();
 
 				for (const fileObj of mergePDFSelectedFiles) {
-					if (fileObj.type === 'application/pdf') {
+					if (isMergePdfFile(fileObj.file) || fileObj.type === 'application/pdf') {
 						const original = new Uint8Array(await fileObj.file.arrayBuffer());
 						let copied = false;
 						try {
@@ -1126,31 +1226,18 @@
 							await rasterizePdfIntoMerged(mergedPdf, original);
 						}
 					} else {
-						const arrayBuffer = await fileObj.file.arrayBuffer();
 						let pdfImage;
-						if (fileObj.type === 'image/jpeg' || fileObj.type === 'image/jpg') {
-							pdfImage = await mergedPdf.embedJpg(arrayBuffer);
-						} else if (fileObj.type === 'image/png') {
-							pdfImage = await mergedPdf.embedPng(arrayBuffer);
+						const type = (fileObj.type || '').toLowerCase();
+						if (isMergeHeicFile(fileObj.file)) {
+							btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Converting ${fileObj.name}...`;
+							pdfImage = await mergedPdf.embedJpg(await convertMergeHeicToJpegBytes(fileObj.file));
+							btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Merging...';
+						} else if (type === 'image/jpeg' || type === 'image/jpg' || /\.jpe?g$/i.test(fileObj.name)) {
+							pdfImage = await mergedPdf.embedJpg(await fileObj.file.arrayBuffer());
+						} else if (type === 'image/png' || /\.png$/i.test(fileObj.name)) {
+							pdfImage = await mergedPdf.embedPng(await fileObj.file.arrayBuffer());
 						} else {
-							const img = new Image();
-							const imageUrl = URL.createObjectURL(fileObj.file);
-							await new Promise((resolve, reject) => {
-								img.onload = () => {
-									const canvas = document.createElement('canvas');
-									canvas.width = img.width;
-									canvas.height = img.height;
-									const ctx = canvas.getContext('2d');
-									ctx.drawImage(img, 0, 0);
-									canvas.toBlob(async (blob) => {
-										pdfImage = await mergedPdf.embedJpg(await blob.arrayBuffer());
-										URL.revokeObjectURL(imageUrl);
-										resolve();
-									}, 'image/jpeg');
-								};
-								img.onerror = reject;
-								img.src = imageUrl;
-							});
+							pdfImage = await mergedPdf.embedJpg(await convertMergeImageToJpegBytes(fileObj.file));
 						}
 						const imageDims = pdfImage.scale(1);
 						const page = mergedPdf.addPage([imageDims.width, imageDims.height]);
