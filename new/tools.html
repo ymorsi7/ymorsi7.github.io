@@ -891,44 +891,42 @@
 			}
 		}
 
+		let mergeHeicToLoader = null;
+		async function loadMergeHeicTo() {
+			if (!mergeHeicToLoader) {
+				mergeHeicToLoader = import('https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/heic-to.js');
+			}
+			return mergeHeicToLoader;
+		}
+
 		async function convertMergeHeicToJpegBytes(imageFile) {
 			try {
+				if (typeof createImageBitmap === 'function') {
+					const bitmap = await createImageBitmap(imageFile);
+					const canvas = document.createElement('canvas');
+					canvas.width = bitmap.width;
+					canvas.height = bitmap.height;
+					const ctx = canvas.getContext('2d');
+					ctx.fillStyle = '#ffffff';
+					ctx.fillRect(0, 0, canvas.width, canvas.height);
+					ctx.drawImage(bitmap, 0, 0);
+					bitmap.close?.();
+					return canvasToJpegBytes(canvas);
+				}
 				return await convertMergeImageToJpegBytes(imageFile);
 			} catch (nativeError) {
-				console.warn('Native HEIC decode failed, using pillow-heif:', nativeError);
+				console.warn('Native HEIC decode failed, using heic-to:', nativeError);
 			}
 
-			// Reuse the same Pyodide + pillow-heif path as the file converter
-			if (!pyodideHeic) {
-				await initPyodideHeic();
-			}
+			// heic-to uses current libheif (handles iOS 18 HEICs that heic2any rejects)
 			showAlert(`Converting HEIC: ${imageFile.name}...`, 'info');
-
-			const uint8Array = new Uint8Array(await imageFile.arrayBuffer());
-			pyodideHeic.FS.writeFile('input.heic', uint8Array);
-
-			await pyodideHeic.runPythonAsync(`
-				from PIL import Image
-				from pillow_heif import register_heif_opener
-				register_heif_opener()
-				image = Image.open('input.heic')
-				if image.mode not in ('RGB', 'L'):
-					image = image.convert('RGB')
-				exif_data = image.info.get('exif')
-				if exif_data:
-					image.save('output.jpg', format='JPEG', quality=92, exif=exif_data, optimize=True)
-				else:
-					image.save('output.jpg', format='JPEG', quality=92, optimize=True)
-			`);
-
-			const jpegBytes = pyodideHeic.FS.readFile('output.jpg');
-			try {
-				pyodideHeic.FS.unlink('input.heic');
-				pyodideHeic.FS.unlink('output.jpg');
-			} catch (e) {
-				// ignore cleanup errors
-			}
-			return jpegBytes;
+			const { heicTo } = await loadMergeHeicTo();
+			const jpegBlob = await heicTo({
+				blob: imageFile,
+				type: 'image/jpeg',
+				quality: 0.92
+			});
+			return new Uint8Array(await jpegBlob.arrayBuffer());
 		}
 
 		function handleMergePDFFiles(files) {
