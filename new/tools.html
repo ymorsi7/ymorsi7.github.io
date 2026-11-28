@@ -849,21 +849,6 @@
 			return /\.(pdf|jpe?g|png|gif|bmp|webp|heic|heif|hif)$/i.test(name);
 		}
 
-		let mergeHeic2AnyLoader = null;
-		async function loadMergeHeic2Any() {
-			if (typeof heic2any !== 'undefined') return heic2any;
-			if (!mergeHeic2AnyLoader) {
-				mergeHeic2AnyLoader = new Promise((resolve, reject) => {
-					const script = document.createElement('script');
-					script.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-					script.onload = () => resolve(heic2any);
-					script.onerror = () => reject(new Error('Failed to load HEIC converter'));
-					document.head.appendChild(script);
-				});
-			}
-			return mergeHeic2AnyLoader;
-		}
-
 		function canvasToJpegBytes(canvas) {
 			return new Promise((resolve, reject) => {
 				canvas.toBlob(async (blob) => {
@@ -910,17 +895,40 @@
 			try {
 				return await convertMergeImageToJpegBytes(imageFile);
 			} catch (nativeError) {
-				console.warn('Native HEIC decode failed, using heic2any:', nativeError);
+				console.warn('Native HEIC decode failed, using pillow-heif:', nativeError);
 			}
-			const convert = await loadMergeHeic2Any();
+
+			// Reuse the same Pyodide + pillow-heif path as the file converter
+			if (!pyodideHeic) {
+				await initPyodideHeic();
+			}
 			showAlert(`Converting HEIC: ${imageFile.name}...`, 'info');
-			const result = await convert({
-				blob: imageFile,
-				toType: 'image/jpeg',
-				quality: 0.92
-			});
-			const blob = Array.isArray(result) ? result[0] : result;
-			return new Uint8Array(await blob.arrayBuffer());
+
+			const uint8Array = new Uint8Array(await imageFile.arrayBuffer());
+			pyodideHeic.FS.writeFile('input.heic', uint8Array);
+
+			await pyodideHeic.runPythonAsync(`
+				from PIL import Image
+				from pillow_heif import register_heif_opener
+				register_heif_opener()
+				image = Image.open('input.heic')
+				if image.mode not in ('RGB', 'L'):
+					image = image.convert('RGB')
+				exif_data = image.info.get('exif')
+				if exif_data:
+					image.save('output.jpg', format='JPEG', quality=92, exif=exif_data, optimize=True)
+				else:
+					image.save('output.jpg', format='JPEG', quality=92, optimize=True)
+			`);
+
+			const jpegBytes = pyodideHeic.FS.readFile('output.jpg');
+			try {
+				pyodideHeic.FS.unlink('input.heic');
+				pyodideHeic.FS.unlink('output.jpg');
+			} catch (e) {
+				// ignore cleanup errors
+			}
+			return jpegBytes;
 		}
 
 		function handleMergePDFFiles(files) {

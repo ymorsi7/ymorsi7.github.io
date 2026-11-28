@@ -344,20 +344,49 @@ async function addPdfAsImages(mergedPdf, bytes) {
     }
 }
 
-let heic2anyLoader = null;
+let pyodideHeic = null;
 
-async function loadHeic2Any() {
-    if (typeof heic2any !== 'undefined') return heic2any;
-    if (!heic2anyLoader) {
-        heic2anyLoader = new Promise((resolve, reject) => {
+async function initPyodideHeic() {
+    if (pyodideHeic) return pyodideHeic;
+
+    showAlert('info', 'Loading HEIC converter (first time only)...');
+
+    if (typeof loadPyodide === 'undefined') {
+        await new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-            script.onload = () => resolve(heic2any);
-            script.onerror = () => reject(new Error('Failed to load HEIC converter'));
+            script.src = 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js';
+            script.onload = resolve;
+            script.onerror = () => reject(new Error('Failed to load Pyodide'));
             document.head.appendChild(script);
         });
     }
-    return heic2anyLoader;
+
+    let retries = 0;
+    while (typeof loadPyodide === 'undefined' && retries < 10) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        retries++;
+    }
+    if (typeof loadPyodide === 'undefined') {
+        throw new Error('Pyodide failed to load');
+    }
+
+    pyodideHeic = await loadPyodide({
+        indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/'
+    });
+
+    showAlert('info', 'Loading HEIC packages...');
+    await pyodideHeic.loadPackage(['micropip', 'pillow']);
+    await pyodideHeic.runPythonAsync(`
+        import micropip
+        await micropip.install('pillow-heif')
+    `);
+    await pyodideHeic.runPythonAsync(`
+        from pillow_heif import register_heif_opener
+        register_heif_opener()
+    `);
+
+    showAlert('success', 'HEIC converter ready');
+    return pyodideHeic;
 }
 
 async function convertImageFileToJpegBytes(imageFile) {
@@ -387,18 +416,38 @@ async function convertHeicToJpegBytes(imageFile) {
     try {
         return await convertImageFileToJpegBytes(imageFile);
     } catch (nativeError) {
-        console.warn('Native HEIC decode failed, using heic2any:', nativeError);
+        console.warn('Native HEIC decode failed, using pillow-heif:', nativeError);
     }
 
-    const convert = await loadHeic2Any();
+    // Newer iPhone HEICs often fail with heic2any/libheif; pillow-heif handles them.
+    const pyodide = await initPyodideHeic();
     showAlert('info', `Converting HEIC: ${imageFile.name}...`);
-    const result = await convert({
-        blob: imageFile,
-        toType: 'image/jpeg',
-        quality: 0.92
-    });
-    const blob = Array.isArray(result) ? result[0] : result;
-    return new Uint8Array(await blob.arrayBuffer());
+
+    const uint8Array = new Uint8Array(await imageFile.arrayBuffer());
+    pyodide.FS.writeFile('input.heic', uint8Array);
+
+    await pyodide.runPythonAsync(`
+        from PIL import Image
+        from pillow_heif import register_heif_opener
+        register_heif_opener()
+        image = Image.open('input.heic')
+        if image.mode not in ('RGB', 'L'):
+            image = image.convert('RGB')
+        exif_data = image.info.get('exif')
+        if exif_data:
+            image.save('output.jpg', format='JPEG', quality=92, exif=exif_data, optimize=True)
+        else:
+            image.save('output.jpg', format='JPEG', quality=92, optimize=True)
+    `);
+
+    const jpegBytes = pyodide.FS.readFile('output.jpg');
+    try {
+        pyodide.FS.unlink('input.heic');
+        pyodide.FS.unlink('output.jpg');
+    } catch (e) {
+        // ignore cleanup errors
+    }
+    return jpegBytes;
 }
 
 // Add image to merged document
