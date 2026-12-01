@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>212AN Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/auto-render.min.js"></script>
+<style>
+  :root {
+    --ink: #1a2332;
+    --muted: #5a6a7a;
+    --accent: #0e7c66;
+    --accent-soft: #d8f0e9;
+    --warn: #b33a3a;
+    --trap: #8a5a00;
+    --trap-soft: #f6e7c1;
+    --soft: #f2f5f8;
+    --card: #ffffff;
+    --line: #d5dde6;
+    --shadow: 0 18px 50px rgba(26, 35, 50, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "DM Sans", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #d9efe8 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #e8eef5 0%, transparent 50%),
+      var(--soft);
+  }
+  .app {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 18px 40px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .chip, button, select {
+    font: inherit;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: white;
+    color: var(--ink);
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  button:hover, .chip:hover, select:hover { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-weight: 600;
+  }
+  button.ghost { background: transparent; }
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .chip.trap.active {
+    background: var(--trap-soft);
+    border-color: var(--trap);
+    color: var(--trap);
+  }
+  .progress-wrap {
+    margin: 8px 0 16px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .bar {
+    height: 8px;
+    background: #e2e8ef;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), #14967c);
+    transition: width 0.25s ease;
+  }
+  .stage {
+    perspective: 1200px;
+    min-height: 340px;
+  }
+  .card {
+    position: relative;
+    width: 100%;
+    min-height: 340px;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+    cursor: pointer;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid rgba(26,35,50,0.06);
+    padding: 28px 28px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .face.back {
+    transform: rotateY(180deg);
+    background: linear-gradient(180deg, #ffffff 0%, #f7fbf9 100%);
+  }
+  .tagrow {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--muted);
+  }
+  .tag.A { background: var(--accent-soft); color: var(--accent); }
+  .tag.B { background: #e7eef8; color: #3d5a80; }
+  .tag.TRAP { background: var(--trap-soft); color: var(--trap); }
+  .prompt {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+    line-height: 1.45;
+    font-weight: 550;
+    padding: 8px;
+  }
+  .face.back .prompt {
+    font-weight: 500;
+    font-size: clamp(1.05rem, 2.1vw, 1.35rem);
+    color: var(--ink);
+  }
+  .hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 10px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .controls button { width: 100%; border-radius: 14px; padding: 14px 12px; font-weight: 600; }
+  .know { background: var(--accent); color: white; border-color: var(--accent); }
+  .again { background: white; color: var(--warn); border-color: #e4b4b4; }
+  .keys {
+    margin-top: 14px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  kbd {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.75rem;
+    background: white;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+  .stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .stat {
+    flex: 1;
+    min-width: 120px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .stat .n { font-size: 1.35rem; font-weight: 700; }
+  .stat .l { color: var(--muted); font-size: 0.8rem; }
+  .done {
+    display: none;
+    margin-top: 18px;
+    background: white;
+    border-radius: 18px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    text-align: center;
+  }
+  .done.show { display: block; }
+  @media (max-width: 640px) {
+    .controls { grid-template-columns: 1fr; }
+    .stage, .card, .face { min-height: 300px; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>212AN Flashcards</h1>
+        <p>Quizlet-style drill · Nomura keyword set · flip · mark known</p>
+      </div>
+      <select id="sectionFilter" aria-label="Filter section"></select>
+    </header>
+
+    <div class="toolbar" id="tierBar">
+      <button class="chip active" data-tier="ALL">All</button>
+      <button class="chip" data-tier="A">Tier A</button>
+      <button class="chip" data-tier="B">Tier B</button>
+      <button class="chip trap" data-tier="TRAP">Traps</button>
+      <button class="ghost" id="shuffleBtn">Shuffle</button>
+      <button class="ghost" id="resetBtn">Reset progress</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="countLabel">1 / 100</span>
+        <span id="knownLabel">0 known</span>
+      </div>
+      <div class="bar"><span id="barFill"></span></div>
+    </div>
+
+    <div class="stage">
+      <div class="card" id="card" tabindex="0" role="button" aria-label="Flip card">
+        <div class="face front">
+          <div class="tagrow">
+            <span class="tag" id="tierTag">A</span>
+            <span class="tag" id="sectionTag">§1</span>
+          </div>
+          <div class="prompt" id="qText"></div>
+          <div class="hint">Click or press <kbd>Space</kbd> to flip</div>
+        </div>
+        <div class="face back">
+          <div class="tagrow">
+            <span class="tag">Answer</span>
+          </div>
+          <div class="prompt" id="aText"></div>
+          <div class="hint">Mark how it went, then next</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="again" id="againBtn">Still learning</button>
+      <button class="ghost" id="flipBtn">Flip</button>
+      <button class="know" id="knowBtn">Know it</button>
+    </div>
+    <div class="controls" style="grid-template-columns:1fr 1fr; margin-top:10px;">
+      <button class="ghost" id="prevBtn">← Prev</button>
+      <button class="primary" id="nextBtn">Next →</button>
+    </div>
+
+    <div class="keys">
+      <kbd>Space</kbd> flip · <kbd>→</kbd> next · <kbd>←</kbd> prev · <kbd>1</kbd> still learning · <kbd>2</kbd> know
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="statKnown">0</div><div class="l">Known</div></div>
+      <div class="stat"><div class="n" id="statLearning">0</div><div class="l">Still learning</div></div>
+      <div class="stat"><div class="n" id="statLeft">0</div><div class="l">Left in queue</div></div>
+    </div>
+
+    <div class="done" id="doneBox">
+      <h2 style="margin:0 0 8px;">Queue clear 🎯</h2>
+      <p style="margin:0 0 14px; color:var(--muted);">All filtered cards marked known. Reset or switch tier to keep drilling.</p>
+      <button class="primary" id="againAllBtn">Study still-learning / reset filter</button>
+    </div>
+  </div>
+
+<script>
+const ALL_CARDS = [{"q": "What does “quantization of energy” mean?", "a": "Only discrete allowed energies — not a continuous range.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "Planck’s idea in one line?", "a": "Oscillators exchange energy in packets $E = nh\\nu$.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "Black-body radiation — what failed, what fixed it?", "a": "Classical waves predicted UV catastrophe. Planck: energy exchanged in packets $E=nh\\nu$.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "Photoelectric: what sets $K_{\\max}$? What does intensity change?", "a": "$K_{\\max} = h\\nu - W$ (frequency). Intensity → number of electrons, not $K_{\\max}$.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "Wave–particle duality?", "a": "Light and matter both show wave *and* particle behavior.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "de Broglie wavelength?", "a": "$\\lambda = h/p$. Matter has a wavelength.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "Uncertainty principle (exam level)?", "a": "Can’t know position and momentum arbitrarily precisely at once ($\\Delta x\\,\\Delta p \\gtrsim \\hbar/2$).", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "Quantum superposition / probability interpretation?", "a": "State can be a combination of outcomes; $|\\psi|^2$ = probability density.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "What does TISE give you? What does it *not* give?", "a": "Allowed eigen-energies $E$ and wavefunctions $\\psi$. Not a classical trajectory.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "What does $|\\psi|^2$ mean?", "a": "Probability density of finding the particle; normalize so total probability $=1$.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "Free-electron / $m^*$ model in one line?", "a": "Near a band edge, carriers act like free particles with effective mass $m^*$ from band curvature.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "What is a quantum state (HW3 level)?", "a": "Complete probabilistic description of the system.", "tier": "A", "section": "§1 Quantum mechanics (deck 1)"}, {"q": "What is a quantum well?", "a": "Thin low-$E$ layer between barriers → discrete $E_n$ in growth direction; free in plane.", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "Infinite well key facts?", "a": "$\\psi=0$ at walls; $E\\propto n^2$; no $n=0$; zero-point $E_1>0$; $|\\psi|^2$ has $n$ humps.", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "Finite vs infinite well?", "a": "Finite: wave leaks; $E_n$ lower; levels closer. Still discrete while bound.", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "Graphical method for finite-well levels?", "a": "Match $\\psi$ / $d\\psi/dx$ at boundaries → transcendental equation; solve by intersecting curves (no simple $n^2$ formula).", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "$V_0$ ↑ → penetration?", "a": "Larger $\\kappa$ → faster decay → less penetration.", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "When is confinement “visible”?", "a": "Level spacing $\\gtrsim kT$ ($\\approx 26$ meV at 300 K). Thinner $L$, lighter $m^*$, or cool down.", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "Why III–V (GaAs) for optical QWs, not Si?", "a": "Direct gap → efficient light. Si indirect → needs phonon → poor LED.", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "MQW / superlattice optical idea?", "a": "Many wells; coupled wells can form mini-bands; used in lasers/detectors.", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "de Broglie wavelength inside a QW (concept)?", "a": "Standing-wave / matching condition sets allowed states (size ~ $\\lambda$).", "tier": "A", "section": "§2–3 Quantum wells (deck 2)"}, {"q": "Quantum scattering?", "a": "Wave hits a potential → reflection + transmission (not billiard balls).", "tier": "A", "section": "§4 Tunneling / Josephson (deck 3)"}, {"q": "Probability flux $j$?", "a": "How probability moves in space (current of probability).", "tier": "A", "section": "§4 Tunneling / Josephson (deck 3)"}, {"q": "Tunneling: what are you most sensitive to?", "a": "Barrier **width** and **height** — $T$ drops roughly exponentially with thickness/$\\kappa$.", "tier": "A", "section": "§4 Tunneling / Josephson (deck 3)"}, {"q": "Alpha decay exam link?", "a": "Classic tunneling out of a nuclear potential barrier.", "tier": "A", "section": "§4 Tunneling / Josephson (deck 3)"}, {"q": "Josephson junction?", "a": "Weak link; **Cooper pairs** tunnel; supercurrent can flow at $V=0$.", "tier": "A", "section": "§4 Tunneling / Josephson (deck 3)"}, {"q": "What is DOS?", "a": "Number of available states per energy (per volume) — seats, not occupancy.", "tier": "A", "section": "§5 DOS (deck 4)"}, {"q": "DOS ≠ occupation?", "a": "DOS = seats; Fermi–Dirac = who sits.", "tier": "A", "section": "§5 DOS (deck 4)"}, {"q": "DOS shapes by dimension?", "a": "3D ~ $\\sqrt{E}$; 2D steps; 1D peaks (van Hove); 0D delta-like dots.", "tier": "A", "section": "§5 DOS (deck 4)"}, {"q": "Why low-D helps optics/devices?", "a": "States pile at useful energies → stronger / sharper optical & transport features.", "tier": "A", "section": "§5 DOS (deck 4)"}, {"q": "Why does DOS matter in materials / superconductors?", "a": "Many properties track DOS at key energies; SC pairing cares about states near $E_F$ (higher DOS at $E_F$ helps — BCS intuition).", "tier": "A", "section": "§5 DOS (deck 4)"}, {"q": "Conductivity vs conductance?", "a": "Conductivity = material property; conductance = that sample ($G=I/V$).", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Mean free path?", "a": "Average distance between scatters. $\\ell_m = v_F \\tau$.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Phonon vs ionized-impurity scattering (recognize)?", "a": "Lattice vibrations vs charged impurities deflect carriers.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Ballistic vs diffusive?", "a": "Ballistic $L \\ll \\ell_m$ (few scatters); diffusive $L \\gg \\ell_m$.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "2DEG?", "a": "Free in plane, confined in $z$; high-μ host for QPC / QHE (e.g. AlGaAs/GaAs).", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Landauer / $G_0$?", "a": "Each open mode with $T=1$ adds $G_0 = 2e^2/h$.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "QPC?", "a": "Narrow constriction; gate opens modes → conductance staircase.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Origin of channel modes?", "a": "Transverse confinement → discrete subbands = modes.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Classical Hall vs IQHE?", "a": "Classical: $R_H$ continuous in $B$. IQHE: $R_{xy}$ plateaus $h/(\\nu e^2)$, $R_{xx}\\to 0$.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Landau levels?", "a": "$B$ quantizes cyclotron orbits into discrete Landau levels.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Edge channels?", "a": "One-way current along sample edges; backscattering suppressed → plateau physics.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "von Klitzing constant?", "a": "$R_K = h/e^2$ — resistance standard from QHE plateaus.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "$\\lambda_F$ vs mean free path?", "a": "Fermi wavelength = quantum size scale; MFP = scatter scale. Mesoscopic when sizes compete with these.", "tier": "A", "section": "§6–8 Transport / Landauer / QHE (deck 5)"}, {"q": "Coulomb blockade condition?", "a": "$E_C = e^2/2C > kT$, and large $R_T$ so charge stays definite.", "tier": "A", "section": "§9a Tunnel devices (deck 6)"}, {"q": "SET?", "a": "Gated island; electrons enter one-by-one when blockade lifts → Coulomb oscillations.", "tier": "A", "section": "§9a Tunnel devices (deck 6)"}, {"q": "RTD?", "a": "QW + two thin barriers; align → peak current; misalign → NDR.", "tier": "A", "section": "§9a Tunnel devices (deck 6)"}, {"q": "NDR?", "a": "Negative differential resistance — current falls as voltage rises (RTD/Esaki).", "tier": "A", "section": "§9a Tunnel devices (deck 6)"}, {"q": "QD in SET context?", "a": "Tiny island with discrete charge / levels; tunnel junctions couple it to leads.", "tier": "A", "section": "§9a Tunnel devices (deck 6)"}, {"q": "Exciton? Binding in 2D?", "a": "Bound $e$–$h$ pair. Weak screening in 2D → huge $E_b$; stable if $E_b \\gtrsim kT$.", "tier": "A", "section": "§9b Optics keywords (decks 7–8)"}, {"q": "Metamaterial vs photonic crystal?", "a": "Meta: engineered effective ε/μ (often subwavelength). PC: periodic dielectric → photonic bandgap.", "tier": "A", "section": "§9b Optics keywords (decks 7–8)"}, {"q": "Photonic bandgap?", "a": "Frequency range where light can’t propagate in the crystal.", "tier": "A", "section": "§9b Optics keywords (decks 7–8)"}, {"q": "IQPC (integrated quantum photonic circuit)?", "a": "On-chip source → waveguides/phase → detectors.", "tier": "A", "section": "§9b Optics keywords (decks 7–8)"}, {"q": "Semiconductor superlattice mini-bands?", "a": "Coupled wells → energy bands of finite width (mini-bands) if coupling strong enough.", "tier": "A", "section": "§9b Optics keywords (decks 7–8)"}, {"q": "Graphene key electronic facts?", "a": "Zero gap; linear $E(k)$ (Dirac cones); massless Dirac fermions; high μ; hard to switch off.", "tier": "A", "section": "§11–14 Low-D materials (deck 7)"}, {"q": "Why graphene conducts well (π)?", "a": "Delocalized π electrons over the sheet.", "tier": "A", "section": "§11–14 Low-D materials (deck 7)"}, {"q": "CNT metal vs semiconductor?", "a": "Chirality $(n,m)$ decides. Armchair often metallic; zigzag can be either (rule-dependent).", "tier": "A", "section": "§11–14 Low-D materials (deck 7)"}, {"q": "CNT unit cell / 1st BZ idea?", "a": "Chiral vector sets the tube unit cell; circumferential $k$ is quantized into cutting lines on graphene’s BZ. Hit a K point → metal; miss → semiconductor.", "tier": "A", "section": "§11–14 Low-D materials (deck 7)"}, {"q": "MoS₂ mono vs bulk?", "a": "Monolayer **direct** (~1.6 eV); bulk/bilayer **indirect**.", "tier": "A", "section": "§11–14 Low-D materials (deck 7)"}, {"q": "Colloidal QD size color?", "a": "Smaller → higher gap → bluer emission (quantum confinement). Exciton Bohr radius sets when confinement kicks in.", "tier": "A", "section": "§11–14 Low-D materials (deck 7)"}, {"q": "SEM vs TEM?", "a": "SEM: surface (secondary e⁻). TEM: through-sample / internal; needs thin specimen.", "tier": "A", "section": "§15–17 Microscopy (deck 8)"}, {"q": "TEM image mode vs diffraction mode?", "a": "Image = real-space picture. Diffraction = reciprocal-space spots/rings → crystal structure.", "tier": "A", "section": "§15–17 Microscopy (deck 8)"}, {"q": "STM vs AFM?", "a": "STM: tunnel current (conductive). AFM: force (works on insulators / in air).", "tier": "A", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Why STM height is so sensitive?", "a": "$I \\propto e^{-\\kappa z}$ — exponential in gap.", "tier": "A", "section": "§15–17 Microscopy (deck 8)"}, {"q": "SPM vs EM resolution idea?", "a": "SPM tip → strong 3D surface (incl. height). EM beam → great lateral maps; usually vacuum.", "tier": "A", "section": "§15–17 Microscopy (deck 8)"}, {"q": "EDS?", "a": "Characteristic X-rays → elemental ID.", "tier": "A", "section": "§15–17 Microscopy (deck 8)"}, {"q": "STS?", "a": "STM $I$–$V$ / $dI/dV$ → local DOS on surface.", "tier": "A", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Josephson voltage standard / Josephson constant?", "a": "$K_J = 2e/h$; voltage locked to frequency via Josephson effect (metrology).", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Quantum metrology triangle?", "a": "Links voltage (Josephson), resistance (von Klitzing), current (single-electron) standards.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Transfer matrix method (TMM)?", "a": "Math tool to compute transmission through layered barriers (name only).", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Plasma frequency?", "a": "Natural frequency of free-electron oscillations in a metal (plasmonics).", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "sp hybridization / conjugated organics?", "a": "Carbon bonding mix; conjugated π systems → delocalized electrons / optical activity.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "C60 fullerene?", "a": "Soccer-ball carbon cage; fab by arc/laser vaporization etc.; apps in devices / chemistry.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Graphene tight-binding?", "a": "Simple lattice model → Dirac cones near K/K′.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "How do you open a gap in graphene?", "a": "Confinement (nanoribbon), bilayer + field, substrate, doping/functionalization tricks.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "GNR armchair vs zigzag edges?", "a": "Edge type changes electronic structure (gap vs localized edge states) — recognize names.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "FE vs thermionic emission?", "a": "Field emission: tunnel through barrier in strong E-field. Thermionic: heat electrons over the barrier.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Secondary vs backscattered electrons (SEM)?", "a": "SE: low-E from surface (topography). BSE: high-E reflected (Z contrast).", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Bright field vs dark field (TEM)?", "a": "BF: direct beam image. DF: diffracted beam → highlight crystals/defects.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "STEM advantage?", "a": "Scanned probe in transmission → flexible imaging + analytics (EDS/EELS).", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "EELS vs EDS?", "a": "EELS: energy lost by beam electrons (light elements, bonding). EDS: X-rays (elemental).", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Cryo-EM?", "a": "Freeze soft/bio samples so the beam doesn’t destroy them.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "KPFM?", "a": "AFM mode mapping surface potential / work-function contrast.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "XPS?", "a": "X-ray knocks out core electrons → binding energies → chemistry / oxidation states.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "AES?", "a": "Auger electrons → surface-sensitive elemental analysis.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "IR vs Raman (2D)?", "a": "Vibrational fingerprints; Raman common for graphene/TMD layer number & quality.", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Atomic manipulation by SPM?", "a": "Tip can pick up / slide atoms on a surface (famous STM demos).", "tier": "B", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Photoelectric trap — brighter light does what / doesn’t do what?", "a": "Raises **number** of electrons. Does **not** raise $K_{\\max}$ (only frequency / $h\\nu$ does).", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "TISE trap — what answer is always wrong?", "a": "Anything about an exact classical path / trajectory through space.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Finite well trap — does leakage mean continuous energies?", "a": "**No.** Bound states stay discrete; energies are just lower / closer than infinite well.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "DOS trap — DOS vs occupation?", "a": "DOS = seats available. Fermi–Dirac / filling = who sits. Never mix them.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Ballistic trap — which inequality is ballistic?", "a": "$L \\ll \\ell_m$ (almost no scattering). $L \\gg \\ell_m$ is **diffusive** — classic swap.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Landauer vs QHE — quick contrast?", "a": "Landauer/QPC: zero/low $B$, mode steps of $G_0=2e^2/h$. QHE: strong $B$ + 2DEG, $R_{xy}$ plateaus $h/(\\nu e^2)$, edges.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Coulomb blockade trap — when does it die?", "a": "If $kT > E_C$ **or** $R_T$ too small (charge not well-defined). Need **both** $E_C>kT$ and large $R_T$.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Josephson trap — single electrons? Above $T_c$?", "a": "**Cooper pairs**, not single electrons. Only below $T_c$ (superconducting).", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Graphene trap — why bad digital FET?", "a": "Zero gap / high μ is great for conduction but hard to switch fully **off**.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "MoS₂ trap — mono vs bulk?", "a": "Monolayer **direct** (emits light well). Bulk/bilayer **indirect**. Don’t reverse.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "STM vs AFM trap — which on insulator / in air?", "a": "**AFM** (force). STM needs tunnel current → conductor (often UHV).", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "SEM vs TEM trap — surface vs internal?", "a": "SEM = surface (SE). TEM = through / internal (thin sample).", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}, {"q": "Metamaterial vs photonic crystal trap?", "a": "Meta = engineered effective $\\varepsilon/\\mu$ (subwavelength units). PC = periodic dielectric → photonic bands / PBG. Don’t swap.", "tier": "TRAP", "section": "§15–17 Microscopy (deck 8)"}];
+
+const STORAGE_KEY = 'ece212an-flash-v1';
+const state = {
+  tier: 'ALL',
+  section: 'ALL',
+  order: [],
+  i: 0,
+  flipped: false,
+  known: {},
+  learning: {},
+};
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    state.known = data.known || {};
+    state.learning = data.learning || {};
+  } catch {}
+}
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    known: state.known,
+    learning: state.learning,
+  }));
+}
+
+function cardKey(c) { return c.tier + '|' + c.q; }
+
+function filtered() {
+  return ALL_CARDS.filter(c => {
+    if (state.tier !== 'ALL' && c.tier !== state.tier) return false;
+    if (state.section !== 'ALL' && c.section !== state.section) return false;
+    return true;
+  });
+}
+
+function rebuildOrder(shuffle=false) {
+  const list = filtered();
+  const keys = list.map(cardKey);
+  // Prefer unknown / learning first
+  const unknown = [];
+  const learning = [];
+  const known = [];
+  keys.forEach((k, idx) => {
+    if (state.known[k]) known.push(idx);
+    else if (state.learning[k]) learning.push(idx);
+    else unknown.push(idx);
+  });
+  let order = [...unknown, ...learning, ...known];
+  if (shuffle) {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+  state.order = order.map(i => list[i]);
+  state.i = 0;
+  state.flipped = false;
+}
+
+function current() {
+  return state.order[state.i] || null;
+}
+
+function renderMath(el) {
+  if (window.renderMathInElement) {
+    renderMathInElement(el, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+      ],
+      throwOnError: false,
+    });
+  }
+}
+
+function render() {
+  const c = current();
+  const card = document.getElementById('card');
+  const done = document.getElementById('doneBox');
+  if (!c) {
+    card.style.display = 'none';
+    done.classList.add('show');
+    updateMeta();
+    return;
+  }
+  card.style.display = 'block';
+  done.classList.remove('show');
+  card.classList.toggle('flipped', state.flipped);
+  document.getElementById('tierTag').textContent = 'Tier ' + c.tier;
+  document.getElementById('tierTag').className = 'tag ' + c.tier;
+  document.getElementById('sectionTag').textContent = c.section || '';
+  document.getElementById('qText').textContent = c.q;
+  document.getElementById('aText').textContent = c.a;
+  renderMath(document.getElementById('qText'));
+  renderMath(document.getElementById('aText'));
+  updateMeta();
+}
+
+function updateMeta() {
+  const n = state.order.length;
+  const i = n ? state.i + 1 : 0;
+  document.getElementById('countLabel').textContent = i + ' / ' + n;
+  const list = filtered();
+  let known = 0, learning = 0;
+  list.forEach(c => {
+    const k = cardKey(c);
+    if (state.known[k]) known++;
+    else if (state.learning[k]) learning++;
+  });
+  document.getElementById('knownLabel').textContent = known + ' known · ' + learning + ' learning';
+  document.getElementById('statKnown').textContent = known;
+  document.getElementById('statLearning').textContent = learning;
+  document.getElementById('statLeft').textContent = Math.max(0, list.length - known);
+  const pct = list.length ? (100 * known / list.length) : 0;
+  document.getElementById('barFill').style.width = pct + '%';
+}
+
+function flip() {
+  if (!current()) return;
+  state.flipped = !state.flipped;
+  document.getElementById('card').classList.toggle('flipped', state.flipped);
+}
+
+function next() {
+  if (!state.order.length) return;
+  state.i = Math.min(state.order.length - 1, state.i + 1);
+  state.flipped = false;
+  render();
+}
+function prev() {
+  if (!state.order.length) return;
+  state.i = Math.max(0, state.i - 1);
+  state.flipped = false;
+  render();
+}
+
+function markKnown() {
+  const c = current();
+  if (!c) return;
+  const k = cardKey(c);
+  state.known[k] = true;
+  delete state.learning[k];
+  saveProgress();
+  // remove from remaining unknown queue feel: jump next
+  if (state.i < state.order.length - 1) next();
+  else { state.flipped = false; render(); updateMeta(); }
+}
+function markLearning() {
+  const c = current();
+  if (!c) return;
+  const k = cardKey(c);
+  state.learning[k] = true;
+  delete state.known[k];
+  saveProgress();
+  if (state.i < state.order.length - 1) next();
+  else { state.flipped = false; render(); updateMeta(); }
+}
+
+function fillSections() {
+  const sel = document.getElementById('sectionFilter');
+  const sections = [...new Set(ALL_CARDS.map(c => c.section).filter(Boolean))];
+  sel.innerHTML = '<option value="ALL">All sections</option>' +
+    sections.map(s => `<option value="${s.replace(/"/g,'&quot;')}">${s}</option>`).join('');
+}
+
+function bind() {
+  document.getElementById('card').addEventListener('click', flip);
+  document.getElementById('flipBtn').addEventListener('click', flip);
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+  document.getElementById('knowBtn').addEventListener('click', markKnown);
+  document.getElementById('againBtn').addEventListener('click', markLearning);
+  document.getElementById('shuffleBtn').addEventListener('click', () => { rebuildOrder(true); render(); });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('Clear known / still-learning progress?')) return;
+    state.known = {}; state.learning = {}; saveProgress(); rebuildOrder(false); render();
+  });
+  document.getElementById('againAllBtn').addEventListener('click', () => {
+    // un-know current filter so they can redrill learning
+    filtered().forEach(c => {
+      const k = cardKey(c);
+      if (state.known[k]) { delete state.known[k]; state.learning[k] = true; }
+    });
+    saveProgress(); rebuildOrder(true); render();
+  });
+  document.querySelectorAll('#tierBar .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#tierBar .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tier = btn.dataset.tier;
+      rebuildOrder(false); render();
+    });
+  });
+  document.getElementById('sectionFilter').addEventListener('change', (e) => {
+    state.section = e.target.value;
+    rebuildOrder(false); render();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); flip(); }
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+    if (e.key === '1') markLearning();
+    if (e.key === '2') markKnown();
+  });
+}
+
+loadProgress();
+fillSections();
+rebuildOrder(false);
+bind();
+function boot() {
+  render();
+}
+if (window.renderMathInElement) boot();
+else window.addEventListener('load', () => setTimeout(boot, 50));
+</script>
+</body>
+</html>
