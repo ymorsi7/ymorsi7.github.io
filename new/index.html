@@ -696,70 +696,17 @@
 
 		/* Footer */
 		#fh5co-footer {
-			padding: 3em 0;
+			padding: 2.5em 0;
 			background: var(--light-bg);
 			text-align: center;
+			position: relative;
+			z-index: 20;
 		}
 
-		#fh5co-footer p {
+		#fh5co-footer p,
+		#fh5co-footer .footer-line {
 			font-size: 15px;
 			margin-bottom: 0;
-		}
-
-		.footer-tools {
-			margin-bottom: 1.5rem;
-		}
-
-		.footer-tools-label {
-			display: block;
-			font-size: 0.8rem;
-			text-transform: uppercase;
-			letter-spacing: 0.12em;
-			color: var(--text-color);
-			opacity: 0.7;
-			margin-bottom: 0.75rem;
-		}
-
-		.footer-tools-links {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: center;
-			gap: 0.5rem 1rem;
-			align-items: center;
-		}
-
-		.footer-tool-link {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.35rem;
-			padding: 0.5rem 0.9rem;
-			background: white;
-			color: var(--primary-color);
-			text-decoration: none;
-			font-weight: 500;
-			font-size: 0.95rem;
-			border-radius: 20px;
-			border: 1px solid rgba(0, 0, 0, 0.06);
-			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-			transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-		}
-
-		.footer-tool-link:hover {
-			background: var(--light-bg-2);
-			color: var(--primary-dark);
-			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-		}
-
-		.footer-tool-link i {
-			font-size: 0.9em;
-			opacity: 0.9;
-		}
-
-		.footer-divider {
-			border: none;
-			border-top: 1px solid rgba(0, 0, 0, 0.08);
-			margin: 1.25rem auto 1rem;
-			max-width: 280px;
 		}
 
 		.footer-line {
@@ -776,6 +723,166 @@
 			opacity: 0.5;
 			margin: 0 0.35em;
 			user-select: none;
+		}
+
+		.footer-tools-dropdown {
+			position: relative;
+			display: inline-block;
+		}
+
+		.footer-tools-trigger {
+			background: none;
+			border: none;
+			padding: 0;
+			margin: 0;
+			font: inherit;
+			font-weight: 500;
+			color: var(--primary-color);
+			cursor: pointer;
+			line-height: inherit;
+			vertical-align: baseline;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.28em;
+		}
+
+		.footer-tools-trigger:focus-visible {
+			outline: 2px solid var(--primary-color);
+			outline-offset: 3px;
+			border-radius: 4px;
+		}
+
+		.footer-tools-caret {
+			font-size: 0.68em;
+			opacity: 0.65;
+			transition: transform 0.2s ease, opacity 0.2s ease;
+		}
+
+		.footer-tools-menu {
+			position: absolute;
+			bottom: calc(100% + 10px);
+			left: 50%;
+			min-width: 210px;
+			padding: 8px;
+			background: var(--card-bg);
+			border: 1px solid rgba(15, 23, 42, 0.08);
+			border-radius: 14px;
+			box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+			text-align: left;
+			z-index: 1000;
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+			transform: translateX(calc(-50% + var(--menu-offset, 0px))) translateY(6px);
+			transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+		}
+
+		.footer-tools-menu::before {
+			content: "";
+			position: absolute;
+			top: 100%;
+			left: clamp(16px, calc(50% - var(--menu-offset, 0px)), calc(100% - 16px));
+			width: 10px;
+			height: 10px;
+			background: var(--card-bg);
+			border-right: 1px solid rgba(15, 23, 42, 0.08);
+			border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+			transform: translate(-50%, -50%) rotate(45deg);
+			pointer-events: none;
+		}
+
+		.footer-tools-menu::after {
+			content: "";
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 100%;
+			height: 14px;
+		}
+
+		.footer-tools-dropdown.open .footer-tools-menu {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+			transform: translateX(calc(-50% + var(--menu-offset, 0px))) translateY(0);
+		}
+
+		.footer-tools-dropdown.open .footer-tools-trigger {
+			color: var(--primary-dark);
+		}
+
+		.footer-tools-dropdown.open .footer-tools-trigger:before {
+			transform: scaleX(1);
+		}
+
+		.footer-tools-dropdown.open .footer-tools-caret {
+			transform: rotate(180deg);
+			opacity: 1;
+		}
+
+		@media (hover: hover) and (pointer: fine) {
+			.footer-tools-dropdown:hover:not(.force-closed) .footer-tools-menu {
+				opacity: 1;
+				visibility: visible;
+				pointer-events: auto;
+				transform: translateX(calc(-50% + var(--menu-offset, 0px))) translateY(0);
+			}
+
+			.footer-tools-dropdown:hover:not(.force-closed) .footer-tools-trigger {
+				color: var(--primary-dark);
+			}
+
+			.footer-tools-dropdown:hover:not(.force-closed) .footer-tools-trigger:before {
+				transform: scaleX(1);
+			}
+
+			.footer-tools-dropdown:hover:not(.force-closed) .footer-tools-caret {
+				transform: rotate(180deg);
+				opacity: 1;
+			}
+		}
+
+		.footer-tool-link {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 8px 12px;
+			background: transparent;
+			color: var(--primary-color);
+			text-decoration: none;
+			font-weight: 500;
+			font-size: 14px;
+			line-height: 1.3;
+			border-radius: 9px;
+			white-space: nowrap;
+			transition: color 0.15s ease, background 0.15s ease;
+		}
+
+		.footer-tool-link:hover,
+		.footer-tool-link:focus {
+			background: var(--light-bg-2);
+			color: var(--primary-dark);
+			text-decoration: none;
+		}
+
+		.footer-tool-link:focus-visible {
+			outline: 2px solid var(--primary-color);
+			outline-offset: -2px;
+		}
+
+		.footer-tool-link i {
+			width: 1.1em;
+			text-align: center;
+			font-size: 0.9em;
+			opacity: 0.8;
+			flex-shrink: 0;
+		}
+
+		.footer-tool-link:hover i {
+			opacity: 1;
 		}
 
 		.gototop {
@@ -3545,27 +3652,7 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-md-12">
-						<div class="footer-tools">
-							<span class="footer-tools-label">Tools</span>
-							<div class="footer-tools-links">
-								<a href="./mergePDF.html" class="footer-tool-link"><i class="fa-solid fa-file"></i>
-									MergePDF</a>
-								<a href="https://ymorsi7.github.io/KukuKlokKlone/" class="footer-tool-link"><i
-										class="fas fa-clock"></i> Alarm</a>
-								<a href="./pomodoro.html" class="footer-tool-link"><i
-										class="fa-solid fa-business-time"></i> Pomodoro</a>
-								<a href="./drawingBoard.html" class="footer-tool-link"><i
-										class="fas fa-paint-brush"></i> Drawing Board</a>
-								<a href="./UCSD-Tier-List/index.html" class="footer-tool-link"><i
-										class="fa-solid fa-list"></i> UCSD Tier List</a>
-								<a href="./csv.html" class="footer-tool-link"><i class="fa-solid fa-table"></i> Ledger
-									CSV</a>
-								<a href="./calorie.html" class="footer-tool-link"><i class="fa-solid fa-fire"></i>
-									Calories</a>
-							</div>
-						</div>
-						<hr class="footer-divider">
-						<p class="footer-line footer-copyright">😁 2020 –
+						<div class="footer-line footer-copyright">😁 2020 –
 							<script>document.write(new Date().getFullYear())</script>
 							<span class="footer-sep">·</span>
 							<a href="./old/photography.html" target="_blank"
@@ -3580,13 +3667,35 @@
 							<span class="footer-sep">·</span>
 							<a href="https://bidetbud.com" target="_blank" rel="noopener noreferrer"
 								class="hover-underline-animation">bidetbud.com</a>
+							<span class="footer-sep">·</span>
+							<span class="footer-tools-dropdown" id="footer-tools-dropdown">
+								<button type="button" class="footer-tools-trigger hover-underline-animation"
+									aria-haspopup="true" aria-expanded="false" aria-controls="footer-tools-menu">Tools<i
+										class="fa-solid fa-chevron-up footer-tools-caret" aria-hidden="true"></i></button>
+								<div class="footer-tools-menu" id="footer-tools-menu" role="menu">
+									<a href="./mergePDF.html" class="footer-tool-link" role="menuitem"><i
+											class="fa-solid fa-file"></i> MergePDF</a>
+									<a href="https://ymorsi7.github.io/KukuKlokKlone/" class="footer-tool-link"
+										role="menuitem"><i class="fas fa-clock"></i> Alarm</a>
+									<a href="./pomodoro.html" class="footer-tool-link" role="menuitem"><i
+											class="fa-solid fa-business-time"></i> Pomodoro</a>
+									<a href="./drawingBoard.html" class="footer-tool-link" role="menuitem"><i
+											class="fas fa-paint-brush"></i> Drawing Board</a>
+									<a href="./UCSD-Tier-List/index.html" class="footer-tool-link" role="menuitem"><i
+											class="fa-solid fa-list"></i> UCSD Tier List</a>
+									<a href="./csv.html" class="footer-tool-link" role="menuitem"><i
+											class="fa-solid fa-table"></i> Ledger CSV</a>
+									<a href="./calorie.html" class="footer-tool-link" role="menuitem"><i
+											class="fa-solid fa-fire"></i> Calories</a>
+								</div>
+							</span>
 							<!-- <span class="footer-sep">·</span>
 							<a href="./old/index.html" target="_blank" class="hover-underline-animation">Pre-GPT (Archive)</a> -->
 							<span class="footer-sep">·</span>
 							<a class="github-star-footer" href="https://github.com/ymorsi7/ymorsi7.github.io"
 								target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub"><i
 									class="fa-brands fa-github" aria-hidden="true"></i><span>Star</span></a>
-						</p>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -3999,6 +4108,89 @@
 							researchItem3.style.display = 'none';
 							researchToggleIcon.className = 'icon-chevron-down';
 							researchToggleText.textContent = 'Show Research Experience';
+						}
+					});
+				}
+
+				// Footer Tools dropup (hover + click + outside click + Escape + viewport clamp)
+				var footerToolsDropdown = document.getElementById('footer-tools-dropdown');
+				if (footerToolsDropdown) {
+					var footerToolsTrigger = footerToolsDropdown.querySelector('.footer-tools-trigger');
+					var footerToolsMenu = footerToolsDropdown.querySelector('.footer-tools-menu');
+
+					function positionFooterToolsMenu() {
+						if (!footerToolsMenu) return;
+						footerToolsMenu.style.setProperty('--menu-offset', '0px');
+						var rect = footerToolsMenu.getBoundingClientRect();
+						var pad = 12;
+						var shift = 0;
+						if (rect.left < pad) {
+							shift = pad - rect.left;
+						} else if (rect.right > window.innerWidth - pad) {
+							shift = (window.innerWidth - pad) - rect.right;
+						}
+						if (shift !== 0) {
+							footerToolsMenu.style.setProperty('--menu-offset', Math.round(shift) + 'px');
+						}
+					}
+
+					function setFooterToolsOpen(isOpen) {
+						footerToolsDropdown.classList.toggle('open', isOpen);
+						if (footerToolsTrigger) {
+							footerToolsTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+						}
+						if (isOpen) {
+							footerToolsDropdown.classList.remove('force-closed');
+							positionFooterToolsMenu();
+						}
+					}
+
+					if (footerToolsTrigger) {
+						footerToolsTrigger.addEventListener('click', function (e) {
+							e.stopPropagation();
+							if (footerToolsDropdown.classList.contains('open')) {
+								setFooterToolsOpen(false);
+								footerToolsDropdown.classList.add('force-closed');
+							} else {
+								setFooterToolsOpen(true);
+							}
+						});
+					}
+
+					footerToolsDropdown.addEventListener('mouseenter', function () {
+						positionFooterToolsMenu();
+						if (footerToolsTrigger && !footerToolsDropdown.classList.contains('force-closed')) {
+							footerToolsTrigger.setAttribute('aria-expanded', 'true');
+						}
+					});
+
+					footerToolsDropdown.addEventListener('mouseleave', function () {
+						footerToolsDropdown.classList.remove('force-closed');
+						if (footerToolsTrigger && !footerToolsDropdown.classList.contains('open')) {
+							footerToolsTrigger.setAttribute('aria-expanded', 'false');
+						}
+					});
+
+					document.addEventListener('click', function (e) {
+						if (!footerToolsDropdown.contains(e.target)) {
+							setFooterToolsOpen(false);
+						}
+					});
+
+					document.addEventListener('keydown', function (e) {
+						if (e.key === 'Escape') {
+							var wasOpen = footerToolsDropdown.classList.contains('open');
+							setFooterToolsOpen(false);
+							footerToolsDropdown.classList.add('force-closed');
+							if (wasOpen && footerToolsTrigger) {
+								footerToolsTrigger.focus();
+							}
+						}
+					});
+
+					window.addEventListener('resize', function () {
+						if (footerToolsDropdown.classList.contains('open')) {
+							positionFooterToolsMenu();
 						}
 					});
 				}
