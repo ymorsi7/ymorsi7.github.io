@@ -251,9 +251,138 @@
     text-align: center;
   }
   .done.show { display: block; }
+  .hidden { display: none !important; }
+  .mode-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+  }
+  .mode-tab:hover {
+    color: var(--ink);
+  }
+  .mode-tab.active {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 12px rgba(14, 124, 102, 0.24);
+  }
+  .mc-card {
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid rgba(26,35,50,0.06);
+    box-shadow: var(--shadow);
+    padding: 26px 28px 24px;
+  }
+  .mc-question {
+    font-size: clamp(1.15rem, 2.3vw, 1.48rem);
+    line-height: 1.45;
+    font-weight: 600;
+    margin: 4px 0 20px;
+    color: var(--ink);
+    overflow-wrap: break-word;
+  }
+  .mc-options {
+    display: grid;
+    gap: 10px;
+  }
+  .mc-option {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 0.98rem;
+    line-height: 1.45;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+  }
+  .mc-option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #f8fcfa;
+    transform: translateY(-1px);
+  }
+  .mc-option:disabled {
+    cursor: default;
+  }
+  .mc-letter {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--soft);
+    color: var(--muted);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .mc-option-body {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .mc-option-body strong, .mc-question strong { font-weight: 700; }
+  .mc-option-body .katex, .mc-question .katex { font-size: 1.03em; }
+  .mc-option.correct {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .mc-option.correct .mc-letter {
+    background: var(--accent);
+    color: white;
+  }
+  .mc-option.wrong {
+    border-color: var(--warn);
+    background: #fdeeee;
+  }
+  .mc-option.wrong .mc-letter {
+    background: var(--warn);
+    color: white;
+  }
+  .mc-option.dimmed {
+    opacity: 0.56;
+  }
+  .mc-feedback {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: none;
+  }
+  .mc-feedback.show { display: block; }
+  .mc-feedback.ok { background: var(--accent-soft); color: var(--accent); }
+  .mc-feedback.bad { background: #fdeeee; color: var(--warn); }
+  .done-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
   @media (max-width: 640px) {
     .controls { grid-template-columns: 1fr; }
     .stage, .card, .face { min-height: 300px; }
+    .mc-card { padding: 20px 16px; }
+    .mc-option { padding: 12px 12px; font-size: 0.93rem; }
   }
 </style>
 </head>
@@ -262,10 +391,15 @@
     <header>
       <div>
         <h1>Quantum Flashcards</h1>
-        <p>Quizlet-style drill · keyword set · flip · mark known</p>
+        <p id="modeSubtitle">Quizlet-style drill · keyword set · flip · mark known</p>
       </div>
       <select id="sectionFilter" aria-label="Filter section"></select>
     </header>
+
+    <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="Study mode">
+      <button class="mode-tab active" data-mode="flashcards" role="tab" aria-selected="true">Flashcards</button>
+      <button class="mode-tab" data-mode="mc" role="tab" aria-selected="false">Multiple Choice</button>
+    </div>
 
     <div class="toolbar" id="tierBar">
       <button class="chip active" data-tier="ALL">All</button>
@@ -284,50 +418,88 @@
       <div class="bar"><span id="barFill"></span></div>
     </div>
 
-    <div class="stage">
-      <div class="card" id="card" tabindex="0" role="button" aria-label="Flip card">
-        <div class="face front">
-          <div class="tagrow">
-            <span class="tag" id="tierTag">A</span>
-            <span class="tag" id="sectionTag">§1</span>
+    <div id="flashcardsView">
+      <div class="stage">
+        <div class="card" id="card" tabindex="0" role="button" aria-label="Flip card">
+          <div class="face front">
+            <div class="tagrow">
+              <span class="tag" id="tierTag">A</span>
+              <span class="tag" id="sectionTag">§1</span>
+            </div>
+            <div class="prompt"><div class="prompt-body" id="qText"></div></div>
+            <div class="hint">Click or press <kbd>Space</kbd> to flip</div>
           </div>
-          <div class="prompt"><div class="prompt-body" id="qText"></div></div>
-          <div class="hint">Click or press <kbd>Space</kbd> to flip</div>
-        </div>
-        <div class="face back">
-          <div class="tagrow">
-            <span class="tag">Answer</span>
+          <div class="face back">
+            <div class="tagrow">
+              <span class="tag">Answer</span>
+            </div>
+            <div class="prompt"><div class="prompt-body" id="aText"></div></div>
+            <div class="hint">Mark how it went, then next</div>
           </div>
-          <div class="prompt"><div class="prompt-body" id="aText"></div></div>
-          <div class="hint">Mark how it went, then next</div>
         </div>
+      </div>
+
+      <div class="controls">
+        <button class="again" id="againBtn">Still learning</button>
+        <button class="ghost" id="flipBtn">Flip</button>
+        <button class="know" id="knowBtn">Know it</button>
+      </div>
+      <div class="controls" style="grid-template-columns:1fr 1fr; margin-top:10px;">
+        <button class="ghost" id="prevBtn">← Prev</button>
+        <button class="primary" id="nextBtn">Next →</button>
+      </div>
+
+      <div class="keys">
+        <kbd>Space</kbd> flip · <kbd>→</kbd> next · <kbd>←</kbd> prev · <kbd>1</kbd> still learning · <kbd>2</kbd> know
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="n" id="statKnown">0</div><div class="l">Known</div></div>
+        <div class="stat"><div class="n" id="statLearning">0</div><div class="l">Still learning</div></div>
+        <div class="stat"><div class="n" id="statLeft">0</div><div class="l">Left in queue</div></div>
+      </div>
+
+      <div class="done" id="doneBox">
+        <h2 style="margin:0 0 8px;">Queue clear 🎯</h2>
+        <p style="margin:0 0 14px; color:var(--muted);">All filtered cards marked known. Reset or switch tier to keep drilling.</p>
+        <button class="primary" id="againAllBtn">Study still-learning / reset filter</button>
       </div>
     </div>
 
-    <div class="controls">
-      <button class="again" id="againBtn">Still learning</button>
-      <button class="ghost" id="flipBtn">Flip</button>
-      <button class="know" id="knowBtn">Know it</button>
-    </div>
-    <div class="controls" style="grid-template-columns:1fr 1fr; margin-top:10px;">
-      <button class="ghost" id="prevBtn">← Prev</button>
-      <button class="primary" id="nextBtn">Next →</button>
-    </div>
+    <div id="mcView" class="hidden">
+      <div class="mc-card" id="mcCard">
+        <div class="tagrow">
+          <span class="tag" id="mcTierTag">A</span>
+          <span class="tag" id="mcSectionTag">§1</span>
+        </div>
+        <div class="mc-question" id="mcQuestion"></div>
+        <div class="mc-options" id="mcOptions"></div>
+        <div class="mc-feedback" id="mcFeedback" aria-live="polite"></div>
+      </div>
 
-    <div class="keys">
-      <kbd>Space</kbd> flip · <kbd>→</kbd> next · <kbd>←</kbd> prev · <kbd>1</kbd> still learning · <kbd>2</kbd> know
-    </div>
+      <div class="controls" id="mcControls" style="grid-template-columns:1fr 1fr; margin-top:14px;">
+        <button class="ghost" id="mcPrevBtn">← Prev</button>
+        <button class="primary" id="mcNextBtn">Next →</button>
+      </div>
 
-    <div class="stats">
-      <div class="stat"><div class="n" id="statKnown">0</div><div class="l">Known</div></div>
-      <div class="stat"><div class="n" id="statLearning">0</div><div class="l">Still learning</div></div>
-      <div class="stat"><div class="n" id="statLeft">0</div><div class="l">Left in queue</div></div>
-    </div>
+      <div class="keys">
+        <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> pick · <kbd>Enter</kbd> / <kbd>→</kbd> next · <kbd>←</kbd> prev
+      </div>
 
-    <div class="done" id="doneBox">
-      <h2 style="margin:0 0 8px;">Queue clear 🎯</h2>
-      <p style="margin:0 0 14px; color:var(--muted);">All filtered cards marked known. Reset or switch tier to keep drilling.</p>
-      <button class="primary" id="againAllBtn">Study still-learning / reset filter</button>
+      <div class="stats">
+        <div class="stat"><div class="n" id="mcStatCorrect">0</div><div class="l">Correct</div></div>
+        <div class="stat"><div class="n" id="mcStatMissed">0</div><div class="l">Missed</div></div>
+        <div class="stat"><div class="n" id="mcStatAccuracy">0%</div><div class="l">Accuracy</div></div>
+      </div>
+
+      <div class="done" id="mcDoneBox">
+        <h2 style="margin:0 0 8px;">Round complete 🎯</h2>
+        <p id="mcSummaryText" style="margin:0 0 16px; color:var(--muted);"></p>
+        <div class="done-actions">
+          <button class="again" id="mcRetryMissedBtn">Retry missed</button>
+          <button class="primary" id="mcRestartBtn">New shuffled round</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -336,6 +508,7 @@ const ALL_CARDS = [{"q": "What does “quantization of energy” mean?", "a": "O
 
 const STORAGE_KEY = 'quantum-flash-v1';
 const state = {
+  mode: 'flashcards',
   tier: 'ALL',
   section: 'ALL',
   order: [],
@@ -343,6 +516,12 @@ const state = {
   flipped: false,
   known: {},
   learning: {},
+  mc: {
+    items: [],
+    i: 0,
+    finished: false,
+    streak: 0,
+  },
 };
 
 function loadProgress() {
@@ -362,6 +541,15 @@ function saveProgress() {
 }
 
 function cardKey(c) { return c.tier + '|' + c.q; }
+
+function shuffleArr(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 function filtered() {
   return ALL_CARDS.filter(c => {
@@ -385,14 +573,57 @@ function rebuildOrder(shuffle=false) {
   });
   let order = [...unknown, ...learning, ...known];
   if (shuffle) {
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
+    order = shuffleArr(order);
   }
   state.order = order.map(i => list[i]);
   state.i = 0;
   state.flipped = false;
+}
+
+function buildChoicesForCard(card) {
+  const used = new Set([card.a.trim()]);
+  const sameSection = [];
+  const sameTier = [];
+  const others = [];
+
+  for (const c of ALL_CARDS) {
+    const ans = c.a.trim();
+    if (used.has(ans)) continue;
+    if (c.section === card.section && c.tier === card.tier) sameSection.push(ans);
+    else if (c.section === card.section) sameSection.push(ans);
+    else if (c.tier === card.tier) sameTier.push(ans);
+    else others.push(ans);
+  }
+
+  const distractors = [];
+  for (const pool of [shuffleArr(sameSection), shuffleArr(sameTier), shuffleArr(others)]) {
+    for (const ans of pool) {
+      if (distractors.length >= 3) break;
+      if (!used.has(ans)) {
+        used.add(ans);
+        distractors.push(ans);
+      }
+    }
+    if (distractors.length >= 3) break;
+  }
+
+  const options = shuffleArr([card.a, ...distractors]);
+  return {
+    options,
+    correctIdx: options.indexOf(card.a),
+  };
+}
+
+function rebuildMc(cardsOverride = null) {
+  const base = cardsOverride || filtered();
+  const ordered = shuffleArr(base);
+  state.mc.items = ordered.map(card => {
+    const { options, correctIdx } = buildChoicesForCard(card);
+    return { card, options, correctIdx, pickedIdx: null };
+  });
+  state.mc.i = 0;
+  state.mc.finished = false;
+  state.mc.streak = 0;
 }
 
 function current() {
@@ -456,7 +687,7 @@ function renderCardContent(el, rawText) {
   }
 }
 
-function render() {
+function renderFlashcards() {
   const c = current();
   const card = document.getElementById('card');
   const done = document.getElementById('doneBox');
@@ -475,6 +706,176 @@ function render() {
   renderCardContent(document.getElementById('qText'), c.q);
   renderCardContent(document.getElementById('aText'), c.a);
   updateMeta();
+}
+
+function mcStats() {
+  let correct = 0, missed = 0;
+  for (const it of state.mc.items) {
+    if (it.pickedIdx === null) continue;
+    if (it.pickedIdx === it.correctIdx) correct++;
+    else missed++;
+  }
+  const answered = correct + missed;
+  const accuracy = answered ? Math.round((100 * correct) / answered) : 0;
+  return { correct, missed, answered, accuracy, total: state.mc.items.length };
+}
+
+function renderMc() {
+  const items = state.mc.items;
+  const mcCard = document.getElementById('mcCard');
+  const mcControls = document.getElementById('mcControls');
+  const mcDone = document.getElementById('mcDoneBox');
+  const stats = mcStats();
+
+  document.getElementById('mcStatCorrect').textContent = stats.correct;
+  document.getElementById('mcStatMissed').textContent = stats.missed;
+  document.getElementById('mcStatAccuracy').textContent = stats.answered ? (stats.accuracy + '%') : '0%';
+
+  if (!items.length || state.mc.finished) {
+    mcCard.classList.add('hidden');
+    mcControls.classList.add('hidden');
+    mcDone.classList.add('show');
+    const summary = document.getElementById('mcSummaryText');
+    const retryBtn = document.getElementById('mcRetryMissedBtn');
+    if (!items.length) {
+      summary.textContent = 'No cards match this filter. Switch tier or section to start.';
+      retryBtn.classList.add('hidden');
+    } else {
+      summary.textContent = `Scored ${stats.correct} / ${stats.total} (${stats.accuracy}%).`;
+      if (stats.missed > 0) {
+        retryBtn.textContent = `Retry missed (${stats.missed})`;
+        retryBtn.classList.remove('hidden');
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+    }
+    document.getElementById('countLabel').textContent = `${stats.answered} / ${stats.total} answered`;
+    document.getElementById('knownLabel').textContent = `${stats.correct} correct · ${stats.missed} missed`;
+    document.getElementById('barFill').style.width = (stats.total ? (100 * stats.answered / stats.total) : 0) + '%';
+    return;
+  }
+
+  mcCard.classList.remove('hidden');
+  mcControls.classList.remove('hidden');
+  mcDone.classList.remove('show');
+
+  const item = items[state.mc.i];
+  const answered = item.pickedIdx !== null;
+  document.getElementById('mcTierTag').textContent = 'Tier ' + item.card.tier;
+  document.getElementById('mcTierTag').className = 'tag ' + item.card.tier;
+  document.getElementById('mcSectionTag').textContent = item.card.section || '';
+  renderCardContent(document.getElementById('mcQuestion'), item.card.q);
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optionsEl = document.getElementById('mcOptions');
+  optionsEl.innerHTML = '';
+  item.options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mc-option';
+    if (answered) {
+      btn.disabled = true;
+      if (idx === item.correctIdx) btn.classList.add('correct');
+      else if (idx === item.pickedIdx) btn.classList.add('wrong');
+      else btn.classList.add('dimmed');
+    }
+    const badge = document.createElement('span');
+    badge.className = 'mc-letter';
+    badge.textContent = answered
+      ? (idx === item.correctIdx ? '✓' : (idx === item.pickedIdx ? '✕' : letters[idx]))
+      : letters[idx];
+    const body = document.createElement('span');
+    body.className = 'mc-option-body';
+    renderCardContent(body, optText);
+    btn.appendChild(badge);
+    btn.appendChild(body);
+    btn.addEventListener('click', () => pickMcOption(idx));
+    optionsEl.appendChild(btn);
+  });
+
+  const feedback = document.getElementById('mcFeedback');
+  if (answered) {
+    const isRight = item.pickedIdx === item.correctIdx;
+    feedback.className = 'mc-feedback show ' + (isRight ? 'ok' : 'bad');
+    feedback.textContent = isRight
+      ? (state.mc.streak >= 2 ? `Correct · ${state.mc.streak} in a row` : 'Correct!')
+      : 'Not quite. Correct answer highlighted above.';
+  } else {
+    feedback.className = 'mc-feedback';
+    feedback.textContent = '';
+  }
+
+  document.getElementById('mcPrevBtn').disabled = state.mc.i === 0;
+  document.getElementById('mcNextBtn').textContent =
+    state.mc.i === items.length - 1 ? 'Finish →' : 'Next →';
+
+  document.getElementById('countLabel').textContent = `Question ${state.mc.i + 1} / ${items.length}`;
+  document.getElementById('knownLabel').textContent =
+    `${stats.correct} correct · ${stats.missed} missed` + (stats.answered ? ` · ${stats.accuracy}%` : '');
+  document.getElementById('barFill').style.width =
+    (items.length ? (100 * stats.answered / items.length) : 0) + '%';
+}
+
+function pickMcOption(optIdx) {
+  const item = state.mc.items[state.mc.i];
+  if (!item || item.pickedIdx !== null || optIdx < 0 || optIdx >= item.options.length) return;
+  item.pickedIdx = optIdx;
+  const isRight = optIdx === item.correctIdx;
+  state.mc.streak = isRight ? state.mc.streak + 1 : 0;
+  const k = cardKey(item.card);
+  if (isRight) {
+    state.known[k] = true;
+    delete state.learning[k];
+  } else {
+    state.learning[k] = true;
+    delete state.known[k];
+  }
+  saveProgress();
+  renderMc();
+}
+
+function mcNext() {
+  if (!state.mc.items.length || state.mc.finished) return;
+  if (state.mc.i < state.mc.items.length - 1) {
+    state.mc.i++;
+  } else {
+    state.mc.finished = true;
+  }
+  renderMc();
+}
+
+function mcPrev() {
+  if (!state.mc.items.length) return;
+  if (state.mc.finished) {
+    state.mc.finished = false;
+    state.mc.i = state.mc.items.length - 1;
+  } else {
+    state.mc.i = Math.max(0, state.mc.i - 1);
+  }
+  renderMc();
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('#modeTabs .mode-tab').forEach(btn => {
+    const active = btn.dataset.mode === mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.getElementById('flashcardsView').classList.toggle('hidden', mode !== 'flashcards');
+  document.getElementById('mcView').classList.toggle('hidden', mode !== 'mc');
+  document.getElementById('modeSubtitle').textContent = mode === 'mc'
+    ? 'Multiple choice quiz · smart distractors · instant feedback'
+    : 'Quizlet-style drill · keyword set · flip · mark known';
+  if (mode === 'mc' && !state.mc.items.length) {
+    rebuildMc();
+  }
+  render();
+}
+
+function render() {
+  if (state.mode === 'mc') renderMc();
+  else renderFlashcards();
 }
 
 function updateMeta() {
@@ -545,16 +946,38 @@ function fillSections() {
 }
 
 function bind() {
+  document.querySelectorAll('#modeTabs .mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
   document.getElementById('card').addEventListener('click', flip);
   document.getElementById('flipBtn').addEventListener('click', flip);
   document.getElementById('nextBtn').addEventListener('click', next);
   document.getElementById('prevBtn').addEventListener('click', prev);
   document.getElementById('knowBtn').addEventListener('click', markKnown);
   document.getElementById('againBtn').addEventListener('click', markLearning);
-  document.getElementById('shuffleBtn').addEventListener('click', () => { rebuildOrder(true); render(); });
+  document.getElementById('mcNextBtn').addEventListener('click', mcNext);
+  document.getElementById('mcPrevBtn').addEventListener('click', mcPrev);
+  document.getElementById('mcRestartBtn').addEventListener('click', () => { rebuildMc(); render(); });
+  document.getElementById('mcRetryMissedBtn').addEventListener('click', () => {
+    const missedCards = state.mc.items
+      .filter(it => it.pickedIdx !== null && it.pickedIdx !== it.correctIdx)
+      .map(it => it.card);
+    if (missedCards.length) {
+      rebuildMc(missedCards);
+      render();
+    }
+  });
+  document.getElementById('shuffleBtn').addEventListener('click', () => {
+    if (state.mode === 'mc') rebuildMc();
+    else rebuildOrder(true);
+    render();
+  });
   document.getElementById('resetBtn').addEventListener('click', () => {
     if (!confirm('Clear known / still-learning progress?')) return;
-    state.known = {}; state.learning = {}; saveProgress(); rebuildOrder(false); render();
+    state.known = {}; state.learning = {}; saveProgress();
+    rebuildOrder(false);
+    rebuildMc();
+    render();
   });
   document.getElementById('againAllBtn').addEventListener('click', () => {
     // un-know current filter so they can redrill learning
@@ -569,15 +992,34 @@ function bind() {
       document.querySelectorAll('#tierBar .chip').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.tier = btn.dataset.tier;
-      rebuildOrder(false); render();
+      rebuildOrder(false);
+      rebuildMc();
+      render();
     });
   });
   document.getElementById('sectionFilter').addEventListener('change', (e) => {
     state.section = e.target.value;
-    rebuildOrder(false); render();
+    rebuildOrder(false);
+    rebuildMc();
+    render();
   });
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (state.mode === 'mc') {
+      const key = e.key.toLowerCase();
+      if (['1', '2', '3', '4'].includes(key)) { pickMcOption(Number(key) - 1); return; }
+      if (['a', 'b', 'c', 'd'].includes(key)) { pickMcOption(key.charCodeAt(0) - 97); return; }
+      if (e.key === 'ArrowRight' || e.key === 'Enter' || e.code === 'Space') {
+        const cur = state.mc.items[state.mc.i];
+        if (e.key === 'ArrowRight' || (cur && cur.pickedIdx !== null)) {
+          e.preventDefault();
+          mcNext();
+        }
+        return;
+      }
+      if (e.key === 'ArrowLeft') { mcPrev(); return; }
+      return;
+    }
     if (e.code === 'Space') { e.preventDefault(); flip(); }
     if (e.key === 'ArrowRight') next();
     if (e.key === 'ArrowLeft') prev();
@@ -589,6 +1031,7 @@ function bind() {
 loadProgress();
 fillSections();
 rebuildOrder(false);
+rebuildMc();
 bind();
 window.__onKatexReady = render;
 render();
