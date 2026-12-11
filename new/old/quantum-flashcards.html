@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="if(window.__onKatexReady)window.__onKatexReady()"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if(window.__onKatexReady)window.__onKatexReady()"></script>
 <style>
   :root {
     --ink: #1a2332;
@@ -174,9 +174,21 @@
     justify-content: center;
     text-align: center;
     font-size: clamp(1.15rem, 2.4vw, 1.55rem);
-    line-height: 1.45;
+    line-height: 1.5;
     font-weight: 550;
     padding: 8px;
+    overflow-y: auto;
+  }
+  .prompt-body {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .prompt-body strong {
+    font-weight: 700;
+  }
+  .prompt-body .katex {
+    font-size: 1.04em;
   }
   .face.back .prompt {
     font-weight: 500;
@@ -279,14 +291,14 @@
             <span class="tag" id="tierTag">A</span>
             <span class="tag" id="sectionTag">§1</span>
           </div>
-          <div class="prompt" id="qText"></div>
+          <div class="prompt"><div class="prompt-body" id="qText"></div></div>
           <div class="hint">Click or press <kbd>Space</kbd> to flip</div>
         </div>
         <div class="face back">
           <div class="tagrow">
             <span class="tag">Answer</span>
           </div>
-          <div class="prompt" id="aText"></div>
+          <div class="prompt"><div class="prompt-body" id="aText"></div></div>
           <div class="hint">Mark how it went, then next</div>
         </div>
       </div>
@@ -387,9 +399,54 @@ function current() {
   return state.order[state.i] || null;
 }
 
-function renderMath(el) {
-  if (window.renderMathInElement) {
-    renderMathInElement(el, {
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatTextSegment(str) {
+  return escapeHtml(str)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>');
+}
+
+function renderCardContent(el, rawText) {
+  const text = String(rawText || '');
+  const mathRegex = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+  let html = '';
+  let lastIndex = 0;
+  let match;
+  let hasUnrenderedMath = false;
+
+  while ((match = mathRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      html += formatTextSegment(text.slice(lastIndex, match.index));
+    }
+    const isDisplay = match[1] !== undefined;
+    const tex = isDisplay ? match[1] : match[2];
+    if (window.katex && typeof window.katex.renderToString === 'function') {
+      html += window.katex.renderToString(tex, {
+        displayMode: isDisplay,
+        throwOnError: false,
+      });
+    } else {
+      hasUnrenderedMath = true;
+      html += escapeHtml(match[0]);
+    }
+    lastIndex = mathRegex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    html += formatTextSegment(text.slice(lastIndex));
+  }
+
+  el.innerHTML = html;
+
+  if (hasUnrenderedMath && window.renderMathInElement) {
+    window.renderMathInElement(el, {
       delimiters: [
         {left: '$$', right: '$$', display: true},
         {left: '$', right: '$', display: false},
@@ -415,10 +472,8 @@ function render() {
   document.getElementById('tierTag').textContent = 'Tier ' + c.tier;
   document.getElementById('tierTag').className = 'tag ' + c.tier;
   document.getElementById('sectionTag').textContent = c.section || '';
-  document.getElementById('qText').textContent = c.q;
-  document.getElementById('aText').textContent = c.a;
-  renderMath(document.getElementById('qText'));
-  renderMath(document.getElementById('aText'));
+  renderCardContent(document.getElementById('qText'), c.q);
+  renderCardContent(document.getElementById('aText'), c.a);
   updateMeta();
 }
 
@@ -535,11 +590,9 @@ loadProgress();
 fillSections();
 rebuildOrder(false);
 bind();
-function boot() {
-  render();
-}
-if (window.renderMathInElement) boot();
-else window.addEventListener('load', () => setTimeout(boot, 50));
+window.__onKatexReady = render;
+render();
+window.addEventListener('load', render);
 </script>
 </body>
 </html>
