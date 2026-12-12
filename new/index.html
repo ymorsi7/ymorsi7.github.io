@@ -520,6 +520,70 @@
 			margin: 0;
 		}
 
+		.timeline-panel.edu-coursework-collapsible .coursework-group-title {
+			font-size: 1.05rem;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: var(--primary-dark);
+			margin: 14px 0 6px;
+		}
+
+		.timeline-panel.edu-coursework-collapsible .coursework-group-title:first-child {
+			margin-top: 0;
+		}
+
+		/* Centered single timeline card (Education) */
+		ul.timeline > li.timeline-centered {
+			text-align: center;
+		}
+
+		ul.timeline > li.timeline-centered > .timeline-badge {
+			position: relative;
+			left: auto !important;
+			top: auto !important;
+			margin: 0 auto 14px auto !important;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			z-index: 2;
+		}
+
+		ul.timeline > li.timeline-centered > .timeline-badge i {
+			display: block;
+			height: auto;
+			line-height: 1;
+		}
+
+		ul.timeline > li.timeline-centered > .timeline-panel {
+			width: 56% !important;
+			max-width: 580px;
+			float: none !important;
+			margin: 0 auto !important;
+			position: relative;
+			z-index: 2;
+			text-align: center;
+		}
+
+		ul.timeline > li.timeline-centered > .timeline-panel:before,
+		ul.timeline > li.timeline-centered > .timeline-panel:after {
+			display: none !important;
+		}
+
+		@media screen and (max-width: 992px) {
+			ul.timeline > li.timeline-centered > .timeline-panel {
+				width: 82% !important;
+				max-width: 560px;
+			}
+		}
+
+		@media screen and (max-width: 768px) {
+			ul.timeline > li.timeline-centered > .timeline-panel {
+				width: 100% !important;
+				max-width: 100%;
+			}
+		}
+
 		/* Technologies section */
 		#fh5co-technologies {
 			background: var(--light-bg);
@@ -2757,27 +2821,27 @@
 							</li>
 
 
-							<li class="animate-box timeline-unverted reveal">
+							<li class="animate-box timeline-centered reveal">
 								<div class="timeline-badge"><i class="icon-graduation-cap"></i></div>
 								<div class="timeline-panel edu-coursework-collapsible" data-edu-coursework>
 									<div class="timeline-heading">
 										<img src="images/ucsd.png" alt="UCSD Logo" class="company-logo" loading="lazy">
 										<div class="timeline-title-wrapper">
-											<h3 class="timeline-title">Master of Science</h3>
+											<h3 class="timeline-title">BS/MS Electrical Engineering</h3>
 											<span class="institution-name">UC San Diego</span>
 										</div>
 									</div>
 									<div class="timeline-body">
 										<p style="text-align: center; margin-bottom: 12px;">
 											<span
-												style="background: #f1f5f9; color: var(--primary-color); font-weight: 500; padding: 6px 16px; border-radius: 20px; display: inline-block; font-size: 1.2rem;">Electrical
-												Engineering: <br>Machine
-												Learning and Data Science M.S.</span>
+												style="background: #f1f5f9; color: var(--primary-color); font-weight: 500; padding: 6px 16px; border-radius: 20px; display: inline-block; font-size: 1.2rem;">Machine
+												Learning &amp; Data Science (M.S.)</span>
 										</p>
 									</div>
 									<div class="coursework-summary-line">Show Relevant Coursework <i
 											class="fas fa-chevron-down expand-icon"></i></div>
 									<div class="coursework-details">
+										<div class="coursework-group-title">M.S. Coursework</div>
 										<ul>
 											<li>CSE272 - Advanced Image Synthesis</li>
 											<li>ECE225A - Prob &amp; Stats for Data Science</li>
@@ -2794,31 +2858,7 @@
 											<li>DSC255R - Machine Learning and Data Science</li>
 											<li>DSC258R - Natural Language Processing</li>
 										</ul>
-									</div>
-								</div>
-							</li>
-
-
-							<li class="timeline-inverted animate-box reveal">
-								<div class="timeline-badge"><i class="icon-graduation-cap"></i></div>
-								<div class="timeline-panel edu-coursework-collapsible" data-edu-coursework>
-									<div class="timeline-heading">
-										<img src="images/ucsd.png" alt="UCSD Logo" class="company-logo" loading="lazy">
-										<div class="timeline-title-wrapper">
-											<h3 class="timeline-title">Bachelor of Science</h3>
-											<span class="institution-name">UC San Diego</span>
-										</div>
-									</div>
-									<div class="timeline-body">
-										<p style="text-align: center;">
-											<span
-												style="background: #f1f5f9; color: var(--primary-color); font-weight: 500; padding: 6px 16px; border-radius: 20px; display: inline-block; font-size: 1.2rem;">Electrical
-												Engineering B.S.</span>
-										</p>
-									</div>
-									<div class="coursework-summary-line">Show Relevant Coursework <i
-											class="fas fa-chevron-down expand-icon"></i></div>
-									<div class="coursework-details">
+										<div class="coursework-group-title">B.S. Coursework</div>
 										<ul>
 											<li>ECE175A - Pattern Recognition and Machine Learning</li>
 											<li>ECE176 - Intro Deep Learning &amp; Apps</li>
