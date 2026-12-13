@@ -462,11 +462,47 @@
 		/* Education: collapsible coursework */
 		.timeline-panel.edu-coursework-collapsible {
 			cursor: pointer;
-			transition: max-width 0.3s ease, width 0.3s ease, box-shadow 0.35s ease, transform 0.35s ease;
+			transition: max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, transform 0.35s ease;
+		}
+
+		.timeline-panel.edu-coursework-collapsible.expanded {
+			cursor: default;
 		}
 
 		.timeline-panel.edu-coursework-collapsible.expanded:hover {
 			transform: none;
+		}
+
+		.edu-meta-row {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin: 2px auto 14px;
+			color: var(--secondary-color);
+			font-size: 13.5px;
+			font-weight: 500;
+		}
+
+		.edu-meta-chip {
+			display: inline-flex;
+			align-items: center;
+			padding: 4px 12px;
+			border-radius: 999px;
+			background: var(--light-bg-2);
+			color: var(--primary-color);
+			font-size: 13px;
+			font-weight: 500;
+			line-height: 1.4;
+		}
+
+		.edu-meta-dot {
+			width: 4px;
+			height: 4px;
+			border-radius: 50%;
+			background: #cbd5e1;
+			flex-shrink: 0;
 		}
 
 		.timeline-panel.edu-coursework-collapsible .coursework-summary-line {
@@ -475,37 +511,52 @@
 			align-items: center;
 			justify-content: center;
 			gap: 8px;
-			margin: 10px auto 4px;
-			padding: 10px 18px;
+			margin: 4px auto 2px;
+			padding: 9px 16px;
 			border-radius: 999px;
-			background: var(--light-bg-2);
+			background: #ffffff;
 			color: var(--primary-dark);
+			font-family: 'Poppins', sans-serif;
 			font-weight: 500;
-			font-size: 13.5px;
-			border: 1px solid rgba(15, 23, 42, 0.06);
-			transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+			font-size: 13px;
+			border: 1px solid rgba(15, 23, 42, 0.12);
+			box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+			cursor: pointer;
+			transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
 		}
 
 		.timeline-panel.edu-coursework-collapsible .coursework-summary-line:hover {
-			background: #e2e8f0;
-			border-color: rgba(15, 23, 42, 0.12);
+			background: var(--light-bg);
+			border-color: rgba(15, 23, 42, 0.22);
+			box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+		}
+
+		.timeline-panel.edu-coursework-collapsible.expanded .coursework-summary-line {
+			background: var(--light-bg-2);
+			border-color: rgba(15, 23, 42, 0.14);
+			box-shadow: none;
 		}
 
 		.timeline-panel.edu-coursework-collapsible .coursework-count-pill {
-			font-size: 11.5px;
-			font-weight: 600;
-			padding: 2px 8px;
+			font-family: 'Space Mono', monospace;
+			font-size: 11px;
+			font-weight: 700;
+			padding: 2px 7px;
 			border-radius: 999px;
-			background: white;
-			color: var(--secondary-color);
-			border: 1px solid rgba(15, 23, 42, 0.08);
+			background: var(--light-bg-2);
+			color: var(--primary-color);
+			line-height: 1.3;
+		}
+
+		.timeline-panel.edu-coursework-collapsible.expanded .coursework-count-pill {
+			background: #ffffff;
 		}
 
 		.timeline-panel.edu-coursework-collapsible .coursework-summary-line .expand-icon {
 			display: inline-block;
-			font-size: 11px;
+			font-size: 10.5px;
 			transition: transform 0.25s ease;
-			opacity: 0.75;
+			opacity: 0.7;
 		}
 
 		.timeline-panel.edu-coursework-collapsible.expanded .coursework-summary-line .expand-icon {
@@ -521,53 +572,144 @@
 			display: block;
 			margin-top: 18px;
 			padding-top: 18px;
-			border-top: 1px solid rgba(15, 23, 42, 0.08);
+			border-top: 1px solid rgba(15, 23, 42, 0.07);
 			text-align: left;
 		}
 
-		.coursework-filter-bar {
+		.coursework-toolbar {
 			display: flex;
 			align-items: center;
-			justify-content: center;
-			gap: 6px;
+			justify-content: space-between;
+			gap: 12px;
 			flex-wrap: wrap;
-			margin-bottom: 18px;
+			margin-bottom: 14px;
+		}
+
+		.coursework-filter-bar {
+			display: inline-flex;
+			align-items: center;
+			gap: 2px;
+			padding: 3px;
+			border-radius: 11px;
+			background: var(--light-bg-2);
+			border: 1px solid rgba(15, 23, 42, 0.06);
 		}
 
 		.coursework-filter-btn {
 			display: inline-flex;
 			align-items: center;
 			gap: 6px;
-			padding: 6px 14px;
-			border-radius: 999px;
-			border: 1px solid rgba(15, 23, 42, 0.1);
-			background: var(--light-bg);
-			color: var(--text-color);
+			padding: 6px 13px;
+			border-radius: 8px;
+			border: none;
+			background: transparent;
+			color: var(--secondary-color);
 			font-family: 'Poppins', sans-serif;
 			font-size: 12.5px;
 			font-weight: 500;
 			cursor: pointer;
-			transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+			transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 		}
 
 		.coursework-filter-btn:hover {
-			background: var(--light-bg-2);
 			color: var(--primary-dark);
 		}
 
 		.coursework-filter-btn.active {
-			background: var(--primary-dark);
-			border-color: var(--primary-dark);
-			color: #ffffff;
+			background: #ffffff;
+			color: var(--primary-dark);
+			font-weight: 600;
+			box-shadow: 0 1px 3px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 23, 42, 0.04);
 		}
 
 		.coursework-filter-btn span {
-			font-size: 11px;
-			opacity: 0.78;
+			font-family: 'Space Mono', monospace;
+			font-size: 10.5px;
+			font-weight: 700;
+			padding: 1px 6px;
+			border-radius: 999px;
+			background: rgba(15, 23, 42, 0.06);
+			color: inherit;
+		}
+
+		.coursework-filter-btn.active span {
+			background: var(--light-bg-2);
+		}
+
+		.coursework-search-wrap {
+			position: relative;
+			display: flex;
+			align-items: center;
+			flex: 0 1 240px;
+			min-width: 185px;
+		}
+
+		.coursework-search-wrap .search-icon {
+			position: absolute;
+			left: 11px;
+			font-size: 12px;
+			color: var(--text-light);
+			pointer-events: none;
+		}
+
+		.coursework-search-input {
+			width: 100%;
+			height: 36px;
+			padding: 6px 30px 6px 31px;
+			border-radius: 10px;
+			border: 1px solid rgba(15, 23, 42, 0.1);
+			background: #ffffff;
+			color: var(--primary-dark);
+			font-family: 'Poppins', sans-serif;
+			font-size: 12.5px;
+			outline: none;
+			transition: border-color 0.16s ease, box-shadow 0.16s ease;
+		}
+
+		.coursework-search-input::placeholder {
+			color: var(--text-light);
+		}
+
+		.coursework-search-input:focus {
+			border-color: var(--primary-color);
+			box-shadow: 0 0 0 3px rgba(45, 55, 72, 0.08);
+		}
+
+		.coursework-search-clear {
+			position: absolute;
+			right: 6px;
+			width: 22px;
+			height: 22px;
+			border: none;
+			border-radius: 50%;
+			background: transparent;
+			color: var(--text-light);
+			font-size: 12px;
+			display: none;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			padding: 0;
+		}
+
+		.coursework-search-clear.visible {
+			display: inline-flex;
+		}
+
+		.coursework-search-clear:hover {
+			background: var(--light-bg-2);
+			color: var(--primary-dark);
+		}
+
+		.coursework-tray {
+			background: var(--light-bg);
+			border: 1px solid rgba(15, 23, 42, 0.06);
+			border-radius: 14px;
+			padding: 14px;
 		}
 
 		.coursework-group {
-			margin-bottom: 18px;
+			margin-bottom: 16px;
 		}
 
 		.coursework-group:last-child {
@@ -581,20 +723,29 @@
 		.timeline-panel.edu-coursework-collapsible .coursework-group-title {
 			display: flex;
 			align-items: center;
-			gap: 8px;
-			font-size: 11.5px;
+			gap: 10px;
+			font-size: 11px;
 			font-weight: 600;
 			text-transform: uppercase;
-			letter-spacing: 0.08em;
+			letter-spacing: 0.09em;
 			color: var(--secondary-color);
 			margin: 0 0 10px;
+			padding: 0 2px;
 		}
 
-		.timeline-panel.edu-coursework-collapsible .coursework-group-title::after {
-			content: "";
+		.timeline-panel.edu-coursework-collapsible .coursework-group-title .group-rule {
 			flex: 1;
 			height: 1px;
-			background: rgba(15, 23, 42, 0.08);
+			background: rgba(15, 23, 42, 0.07);
+		}
+
+		.timeline-panel.edu-coursework-collapsible .coursework-group-title .group-count {
+			font-family: 'Space Mono', monospace;
+			font-size: 10.5px;
+			font-weight: 400;
+			letter-spacing: 0;
+			text-transform: none;
+			color: var(--text-light);
 		}
 
 		.timeline-panel.edu-coursework-collapsible .coursework-details ul {
@@ -603,7 +754,7 @@
 			margin: 0;
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 8px 12px;
+			gap: 8px 10px;
 		}
 
 		.timeline-panel.edu-coursework-collapsible .coursework-details li {
@@ -612,35 +763,61 @@
 			gap: 10px;
 			padding: 8px 11px;
 			border-radius: 10px;
-			background: var(--light-bg);
-			border: 1px solid rgba(15, 23, 42, 0.06);
+			background: #ffffff;
+			border: 1px solid rgba(15, 23, 42, 0.065);
+			box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025);
 			margin: 0 !important;
-			transition: background 0.15s ease, border-color 0.15s ease;
+			transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+		}
+
+		.timeline-panel.edu-coursework-collapsible .coursework-details li.hidden-course {
+			display: none;
 		}
 
 		.timeline-panel.edu-coursework-collapsible .coursework-details li:hover {
-			background: var(--light-bg-2);
-			border-color: rgba(15, 23, 42, 0.12);
+			border-color: rgba(45, 55, 72, 0.18);
+			box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+			transform: translateY(-1px);
 		}
 
 		.course-code {
 			flex-shrink: 0;
-			min-width: 82px;
+			min-width: 88px;
 			text-align: center;
 			font-family: 'Space Mono', monospace;
 			font-size: 11px;
 			font-weight: 700;
-			padding: 3px 7px;
+			padding: 3px 8px;
 			border-radius: 6px;
-			background: #e2e8f0;
-			color: var(--primary-dark);
+			background: #eef2f7;
+			color: #2b4464;
 			white-space: nowrap;
 			line-height: 1.3;
 		}
 
-		.coursework-group[data-degree="bs"] .course-code {
-			background: #eef2f6;
-			color: var(--primary-color);
+		.course-code.dept-ece {
+			background: #eef2f7;
+			color: #2b4464;
+		}
+
+		.course-code.dept-cse {
+			background: #ebf5f1;
+			color: #1e5948;
+		}
+
+		.course-code.dept-dsc {
+			background: #f2effa;
+			color: #4c3b82;
+		}
+
+		.course-code.dept-math {
+			background: #f9f2e6;
+			color: #7a5219;
+		}
+
+		.course-code.dept-mgt {
+			background: #f1f5f9;
+			color: #475569;
 		}
 
 		.course-name {
@@ -649,6 +826,18 @@
 			color: var(--primary-dark);
 			line-height: 1.35;
 			min-width: 0;
+		}
+
+		.coursework-empty {
+			display: none;
+			text-align: center;
+			padding: 24px 12px;
+			color: var(--text-light);
+			font-size: 13px;
+		}
+
+		.coursework-empty.visible {
+			display: block;
 		}
 
 		/* Centered single timeline card (Education) */
@@ -675,7 +864,7 @@
 
 		ul.timeline > li.timeline-centered > .timeline-panel {
 			width: 56% !important;
-			max-width: 580px;
+			max-width: 560px;
 			float: none !important;
 			margin: 0 auto !important;
 			position: relative;
@@ -685,7 +874,7 @@
 
 		ul.timeline > li.timeline-centered > .timeline-panel.expanded {
 			width: 92% !important;
-			max-width: 900px;
+			max-width: 920px;
 		}
 
 		ul.timeline > li.timeline-centered > .timeline-panel:before,
@@ -701,7 +890,7 @@
 
 			ul.timeline > li.timeline-centered > .timeline-panel.expanded {
 				width: 96% !important;
-				max-width: 780px;
+				max-width: 800px;
 			}
 		}
 
@@ -714,13 +903,40 @@
 		}
 
 		@media screen and (max-width: 640px) {
+			.coursework-toolbar {
+				flex-direction: column;
+				align-items: stretch;
+				gap: 10px;
+			}
+
+			.coursework-filter-bar {
+				justify-content: center;
+				width: 100%;
+			}
+
+			.coursework-filter-btn {
+				flex: 1;
+				justify-content: center;
+				padding: 7px 8px;
+			}
+
+			.coursework-search-wrap {
+				flex: 1 1 auto;
+				min-width: 0;
+				width: 100%;
+			}
+
+			.coursework-tray {
+				padding: 10px;
+			}
+
 			.timeline-panel.edu-coursework-collapsible .coursework-details ul {
 				grid-template-columns: 1fr;
 				gap: 6px;
 			}
 
 			.course-code {
-				min-width: 76px;
+				min-width: 80px;
 				font-size: 10.5px;
 			}
 
@@ -1232,8 +1448,7 @@
 				font-size: 1rem;
 			}
 
-			.timeline-panel.work-exp-collapsible .work-exp-summary-line,
-			.timeline-panel.edu-coursework-collapsible .coursework-summary-line {
+			.timeline-panel.work-exp-collapsible .work-exp-summary-line {
 				margin-top: 6px;
 				margin-bottom: 4px;
 				padding: 8px 10px;
@@ -1310,8 +1525,7 @@
 				font-size: 1.15rem;
 			}
 
-			.work-exp-summary-line,
-			.coursework-summary-line {
+			.work-exp-summary-line {
 				font-size: 1rem;
 				padding: 10px 12px;
 				word-wrap: break-word;
@@ -2972,72 +3186,82 @@
 										<img src="images/ucsd.png" alt="UCSD Logo" class="company-logo" loading="lazy">
 										<div class="timeline-title-wrapper">
 											<h3 class="timeline-title">BS/MS Program</h3>
-											<span class="institution-name">UC San Diego</span>
+											<div class="edu-meta-row">
+												<span class="edu-meta-chip">UC San Diego</span>
+												<span class="edu-meta-dot" aria-hidden="true"></span>
+												<span class="edu-meta-chip">Electrical Engineering</span>
+											</div>
 										</div>
 									</div>
-									<div class="timeline-body">
-										<p style="text-align: center; margin-bottom: 12px;">
-											<span
-												style="background: #f1f5f9; color: var(--primary-color); font-weight: 500; padding: 6px 16px; border-radius: 20px; display: inline-block; font-size: 1.2rem;">Electrical
-												Engineering</span>
-										</p>
-									</div>
-									<div class="coursework-summary-line"><span class="coursework-toggle-label">Show Relevant Coursework</span> <span class="coursework-count-pill">39</span> <i
-											class="fas fa-chevron-down expand-icon"></i></div>
+									<button type="button" class="coursework-summary-line" aria-expanded="false">
+										<span class="coursework-toggle-label">View Relevant Coursework</span>
+										<span class="coursework-count-pill">39</span>
+										<i class="fas fa-chevron-down expand-icon" aria-hidden="true"></i>
+									</button>
 									<div class="coursework-details">
-										<div class="coursework-filter-bar" role="tablist" aria-label="Filter coursework by degree">
-											<button type="button" class="coursework-filter-btn active" data-course-filter="all" role="tab" aria-selected="true">All <span>39</span></button>
-											<button type="button" class="coursework-filter-btn" data-course-filter="ms" role="tab" aria-selected="false">M.S. <span>16</span></button>
-											<button type="button" class="coursework-filter-btn" data-course-filter="bs" role="tab" aria-selected="false">B.S. <span>23</span></button>
+										<div class="coursework-toolbar">
+											<div class="coursework-filter-bar" role="tablist" aria-label="Filter coursework by degree">
+												<button type="button" class="coursework-filter-btn active" data-course-filter="ms" role="tab" aria-selected="true">M.S. <span>16</span></button>
+												<button type="button" class="coursework-filter-btn" data-course-filter="bs" role="tab" aria-selected="false">B.S. <span>23</span></button>
+												<button type="button" class="coursework-filter-btn" data-course-filter="all" role="tab" aria-selected="false">All <span>39</span></button>
+											</div>
+											<div class="coursework-search-wrap">
+												<i class="fas fa-search search-icon" aria-hidden="true"></i>
+												<input type="text" class="coursework-search-input" placeholder="Search courses..." aria-label="Search coursework" autocomplete="off">
+												<button type="button" class="coursework-search-clear" aria-label="Clear search"><i class="fas fa-times" aria-hidden="true"></i></button>
+											</div>
 										</div>
-										<div class="coursework-group" data-degree="ms">
-											<div class="coursework-group-title">M.S. Coursework (16)</div>
-											<ul>
-												<li><span class="course-code">CSE272</span><span class="course-name">Advanced Image Synthesis</span></li>
-												<li><span class="course-code">ECE225A</span><span class="course-name">Prob &amp; Stats for Data Science</span></li>
-												<li><span class="course-code">ECE253</span><span class="course-name">Fundamentals of Digital Image Processing</span></li>
-												<li><span class="course-code">ECE271</span><span class="course-name">Statistical Learning</span></li>
-												<li><span class="course-code">ECE285B</span><span class="course-name">Deep Generative Models</span></li>
-												<li><span class="course-code">MATH285</span><span class="course-name">Stochastic Processes</span></li>
-												<li><span class="course-code">ECE269</span><span class="course-name">Linear Algebra and Application</span></li>
-												<li><span class="course-code">ECE276A</span><span class="course-name">Sensing &amp; Estimation Robotics</span></li>
-												<li><span class="course-code">CSE258R</span><span class="course-name">Recommender Systems &amp; Web Mining</span></li>
-												<li><span class="course-code">DSC209R</span><span class="course-name">Data Visualization</span></li>
-												<li><span class="course-code">ECE228</span><span class="course-name">ML for Physical Applications</span></li>
-												<li><span class="course-code">ECE285A</span><span class="course-name">Intro to Visual Learning</span></li>
-												<li><span class="course-code">CSE253R</span><span class="course-name">Machine Learning and Audio</span></li>
-												<li><span class="course-code">DSC255R</span><span class="course-name">Machine Learning and Data Science</span></li>
-												<li><span class="course-code">DSC258R</span><span class="course-name">Natural Language Processing</span></li>
-												<li><span class="course-code">ECE212AN</span><span class="course-name">Quantum and Nanoelectronics</span></li>
-											</ul>
-										</div>
-										<div class="coursework-group" data-degree="bs">
-											<div class="coursework-group-title">B.S. Coursework (23)</div>
-											<ul>
-												<li><span class="course-code">ECE175A</span><span class="course-name">Pattern Recognition and Machine Learning</span></li>
-												<li><span class="course-code">ECE176</span><span class="course-name">Intro Deep Learning &amp; Apps</span></li>
-												<li><span class="course-code">ECE172A</span><span class="course-name">Introduction to Intelligent Systems</span></li>
-												<li><span class="course-code">ECE174</span><span class="course-name">Linear &amp; Nonlinear Optimization</span></li>
-												<li><span class="course-code">ECE143</span><span class="course-name">Programming for Data Analysis</span></li>
-												<li><span class="course-code">ECE109</span><span class="course-name">Engineering Probability &amp; Statistics</span></li>
-												<li><span class="course-code">ECE101</span><span class="course-name">Linear Systems</span></li>
-												<li><span class="course-code">ECE171A,B</span><span class="course-name">Linear Control System Theory I &amp; II</span></li>
-												<li><span class="course-code">ECE148</span><span class="course-name">Intro to Autonomous Vehicles</span></li>
-												<li><span class="course-code">ECE16</span><span class="course-name">Rapid Hardware &amp; Software Design</span></li>
-												<li><span class="course-code">ECE17</span><span class="course-name">Object-Oriented Programming</span></li>
-												<li><span class="course-code">ECE25</span><span class="course-name">Digital Design</span></li>
-												<li><span class="course-code">ECE30</span><span class="course-name">Computer Organization</span></li>
-												<li><span class="course-code">ECE35</span><span class="course-name">Analog Circuit Design</span></li>
-												<li><span class="course-code">ECE45</span><span class="course-name">Circuits and Systems</span></li>
-												<li><span class="course-code">ECE65</span><span class="course-name">Components &amp; Circuits Lab</span></li>
-												<li><span class="course-code">ECE100</span><span class="course-name">Linear Electronic Systems</span></li>
-												<li><span class="course-code">ECE140A,B</span><span class="course-name">Full-Stack Product Engineering I &amp; II</span></li>
-												<li><span class="course-code">MGT103</span><span class="course-name">Product Marketing &amp; Management</span></li>
-												<li><span class="course-code">MGT172</span><span class="course-name">Business Project Management</span></li>
-												<li><span class="course-code">MGT127R</span><span class="course-name">Innovation and Technology Strategy</span></li>
-												<li><span class="course-code">CSE190</span><span class="course-name">Audio and AI</span></li>
-												<li><span class="course-code">CSE194</span><span class="course-name">Race, Gender &amp; Computing</span></li>
-											</ul>
+										<div class="coursework-tray">
+											<div class="coursework-group" data-degree="ms">
+												<div class="coursework-group-title"><span>M.S. Coursework</span><span class="group-rule" aria-hidden="true"></span><span class="group-count">16 courses</span></div>
+												<ul>
+													<li><span class="course-code dept-ece">ECE285B</span><span class="course-name">Deep Generative Models</span></li>
+													<li><span class="course-code dept-dsc">DSC258R</span><span class="course-name">Natural Language Processing</span></li>
+													<li><span class="course-code dept-ece">ECE271</span><span class="course-name">Statistical Learning</span></li>
+													<li><span class="course-code dept-dsc">DSC255R</span><span class="course-name">Machine Learning and Data Science</span></li>
+													<li><span class="course-code dept-ece">ECE285A</span><span class="course-name">Visual Learning</span></li>
+													<li><span class="course-code dept-ece">ECE276A</span><span class="course-name">Sensing &amp; Estimation Robotics</span></li>
+													<li><span class="course-code dept-ece">ECE228</span><span class="course-name">ML for Physical Applications</span></li>
+													<li><span class="course-code dept-cse">CSE258R</span><span class="course-name">Recommender Systems &amp; Web Mining</span></li>
+													<li><span class="course-code dept-cse">CSE253R</span><span class="course-name">Machine Learning and Audio</span></li>
+													<li><span class="course-code dept-cse">CSE272</span><span class="course-name">Advanced Image Synthesis</span></li>
+													<li><span class="course-code dept-math">MATH285</span><span class="course-name">Stochastic Processes</span></li>
+													<li><span class="course-code dept-ece">ECE269</span><span class="course-name">Linear Algebra and Application</span></li>
+													<li><span class="course-code dept-ece">ECE225A</span><span class="course-name">Prob &amp; Stats for Data Science</span></li>
+													<li><span class="course-code dept-ece">ECE253</span><span class="course-name">Fundamentals of Digital Image Processing</span></li>
+													<li><span class="course-code dept-ece">ECE212AN</span><span class="course-name">Quantum and Nanoelectronics</span></li>
+													<li><span class="course-code dept-dsc">DSC209R</span><span class="course-name">Data Visualization</span></li>
+												</ul>
+											</div>
+											<div class="coursework-group hidden-group" data-degree="bs">
+												<div class="coursework-group-title"><span>B.S. Coursework</span><span class="group-rule" aria-hidden="true"></span><span class="group-count">23 courses</span></div>
+												<ul>
+													<li><span class="course-code dept-ece">ECE176</span><span class="course-name">Intro Deep Learning &amp; Apps</span></li>
+													<li><span class="course-code dept-ece">ECE175A</span><span class="course-name">Pattern Recognition and Machine Learning</span></li>
+													<li><span class="course-code dept-ece">ECE174</span><span class="course-name">Linear &amp; Nonlinear Optimization</span></li>
+													<li><span class="course-code dept-ece">ECE172A</span><span class="course-name">Introduction to Intelligent Systems</span></li>
+													<li><span class="course-code dept-ece">ECE140A,B</span><span class="course-name">Full-Stack Product Engineering I &amp; II</span></li>
+													<li><span class="course-code dept-ece">ECE148</span><span class="course-name">Intro to Autonomous Vehicles</span></li>
+													<li><span class="course-code dept-ece">ECE143</span><span class="course-name">Programming for Data Analysis</span></li>
+													<li><span class="course-code dept-cse">CSE190</span><span class="course-name">Audio and AI</span></li>
+													<li><span class="course-code dept-ece">ECE171A,B</span><span class="course-name">Linear Control System Theory I &amp; II</span></li>
+													<li><span class="course-code dept-ece">ECE109</span><span class="course-name">Engineering Probability &amp; Statistics</span></li>
+													<li><span class="course-code dept-ece">ECE101</span><span class="course-name">Linear Systems</span></li>
+													<li><span class="course-code dept-ece">ECE30</span><span class="course-name">Computer Organization</span></li>
+													<li><span class="course-code dept-ece">ECE17</span><span class="course-name">Object-Oriented Programming</span></li>
+													<li><span class="course-code dept-ece">ECE25</span><span class="course-name">Digital Design</span></li>
+													<li><span class="course-code dept-ece">ECE16</span><span class="course-name">Rapid Hardware &amp; Software Design</span></li>
+													<li><span class="course-code dept-ece">ECE100</span><span class="course-name">Linear Electronic Systems</span></li>
+													<li><span class="course-code dept-ece">ECE35</span><span class="course-name">Analog Circuit Design</span></li>
+													<li><span class="course-code dept-ece">ECE45</span><span class="course-name">Circuits and Systems</span></li>
+													<li><span class="course-code dept-ece">ECE65</span><span class="course-name">Components &amp; Circuits Lab</span></li>
+													<li><span class="course-code dept-mgt">MGT127R</span><span class="course-name">Innovation and Technology Strategy</span></li>
+													<li><span class="course-code dept-mgt">MGT103</span><span class="course-name">Product Marketing &amp; Management</span></li>
+													<li><span class="course-code dept-mgt">MGT172</span><span class="course-name">Business Project Management</span></li>
+													<li><span class="course-code dept-cse">CSE194</span><span class="course-name">Race, Gender &amp; Computing</span></li>
+												</ul>
+											</div>
+											<div class="coursework-empty" role="status">No matching courses found.</div>
 										</div>
 									</div>
 								</div>
@@ -4226,30 +4450,116 @@
 					});
 				});
 				document.querySelectorAll('.timeline-panel[data-edu-coursework]').forEach(function (panel) {
+					var toggleBtn = panel.querySelector('.coursework-summary-line');
 					var labelEl = panel.querySelector('.coursework-toggle-label');
+					var filterBtns = panel.querySelectorAll('.coursework-filter-btn');
+					var groups = panel.querySelectorAll('.coursework-group');
+					var searchInput = panel.querySelector('.coursework-search-input');
+					var clearBtn = panel.querySelector('.coursework-search-clear');
+					var emptyEl = panel.querySelector('.coursework-empty');
+					var activeFilter = 'ms';
+
+					function setActiveFilterBtn(filter) {
+						activeFilter = filter;
+						filterBtns.forEach(function (b) {
+							var isActive = b.getAttribute('data-course-filter') === filter;
+							b.classList.toggle('active', isActive);
+							b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+						});
+					}
+
+					function applyCourseworkView() {
+						var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+						if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+						var totalVisible = 0;
+
+						groups.forEach(function (group) {
+							var degree = group.getAttribute('data-degree');
+							var allowedByTab = activeFilter === 'all' || degree === activeFilter;
+							var items = group.querySelectorAll('li');
+							var visibleInGroup = 0;
+
+							items.forEach(function (li) {
+								var matches = !q || li.textContent.toLowerCase().indexOf(q) !== -1;
+								li.classList.toggle('hidden-course', !matches);
+								if (matches) visibleInGroup++;
+							});
+
+							var showGroup = allowedByTab && visibleInGroup > 0;
+							group.classList.toggle('hidden-group', !showGroup);
+							if (showGroup) totalVisible += visibleInGroup;
+
+							var countEl = group.querySelector('.group-count');
+							if (countEl) {
+								var totalInGroup = items.length;
+								countEl.textContent = q
+									? (visibleInGroup + ' of ' + totalInGroup)
+									: (totalInGroup + ' courses');
+							}
+						});
+
+						if (emptyEl) {
+							emptyEl.classList.toggle('visible', totalVisible === 0);
+						}
+					}
+
+					function togglePanel() {
+						var isExpanded = panel.classList.toggle('expanded');
+						if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+						if (labelEl) {
+							labelEl.textContent = isExpanded ? 'Hide Coursework' : 'View Relevant Coursework';
+						}
+					}
+
 					panel.addEventListener('click', function (e) {
 						if (e.target.closest('.coursework-details')) return;
-						var isExpanded = panel.classList.toggle('expanded');
-						if (labelEl) {
-							labelEl.textContent = isExpanded ? 'Hide Relevant Coursework' : 'Show Relevant Coursework';
-						}
+						togglePanel();
 					});
 
-					panel.querySelectorAll('.coursework-filter-btn').forEach(function (btn) {
+					filterBtns.forEach(function (btn) {
 						btn.addEventListener('click', function (e) {
 							e.stopPropagation();
-							var filter = btn.getAttribute('data-course-filter');
-							panel.querySelectorAll('.coursework-filter-btn').forEach(function (b) {
-								var active = b === btn;
-								b.classList.toggle('active', active);
-								b.setAttribute('aria-selected', active ? 'true' : 'false');
-							});
-							panel.querySelectorAll('.coursework-group').forEach(function (group) {
-								var degree = group.getAttribute('data-degree');
-								group.classList.toggle('hidden-group', filter !== 'all' && degree !== filter);
-							});
+							setActiveFilterBtn(btn.getAttribute('data-course-filter'));
+							applyCourseworkView();
 						});
 					});
+
+					if (searchInput) {
+						var preSearchFilter = null;
+						searchInput.addEventListener('input', function () {
+							var hasQuery = searchInput.value.trim().length > 0;
+							if (hasQuery && preSearchFilter === null) {
+								preSearchFilter = activeFilter;
+								if (activeFilter !== 'all') setActiveFilterBtn('all');
+							} else if (!hasQuery && preSearchFilter !== null) {
+								setActiveFilterBtn(preSearchFilter);
+								preSearchFilter = null;
+							}
+							applyCourseworkView();
+						});
+						searchInput.addEventListener('keydown', function (e) {
+							if (e.key === 'Escape' && searchInput.value) {
+								e.stopPropagation();
+								searchInput.value = '';
+								if (preSearchFilter !== null) {
+									setActiveFilterBtn(preSearchFilter);
+									preSearchFilter = null;
+								}
+								applyCourseworkView();
+							}
+						});
+					}
+
+					if (clearBtn && searchInput) {
+						clearBtn.addEventListener('click', function (e) {
+							e.stopPropagation();
+							searchInput.value = '';
+							searchInput.dispatchEvent(new Event('input'));
+							searchInput.focus();
+						});
+					}
+
+					applyCourseworkView();
 				});
 			});
 		</script>
